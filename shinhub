@@ -109,7 +109,7 @@ local function Sld(tab, y, k, txt, minV, maxV, defV)
     U.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then drag = false end end)
 end
 
-Sw(T1, 10, "Spd", "Speed Boost + FOV"); Sld(T1, 46, "Spd", "WalkSpeed", 16, 20, 20)
+Sw(T1, 10, "Spd", "Speed Boost + FOV"); Sld(T1, 46, "Spd", "WalkSpeed", 16, 75, 75)
 Sw(T1, 90, "Fly", "Fly"); Sld(T1, 126, "Fly", "Fly Speed", 10, 20, 20)
 Sw(T1, 170, "Noc", "Noclip")
 Sw(T2, 10, "Ent", "Entity ESP"); Sw(T2, 48, "Item", "Door, Frame & Key ESP"); Sw(T2, 86, "Gold", "Gold & Chest ESP")
