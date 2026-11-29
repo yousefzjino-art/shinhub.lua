@@ -1,36 +1,80 @@
 local P = game:GetService("Players").LocalPlayer
 local L = game:GetService("Lighting")
 local R = game:GetService("RunService")
+local T = game:GetService("TweenService")
 local G = game:GetService("CoreGui")
 
 if G:FindFirstChild("Shin") then G.Shin:Destroy() end
 local S = Instance.new("ScreenGui", G); S.Name = "Shin"
 
--- 1. LOADING SCREEN
-local Ld = Instance.new("TextLabel", S)
-Ld.Size = UDim2.new(0, 230, 0, 42); Ld.Position = UDim2.new(0.5, -115, 0.5, -21)
-Ld.BackgroundColor3 = Color3.fromRGB(15, 18, 24); Ld.BorderColor3 = Color3.fromRGB(0, 210, 255); Ld.BorderSizePixel = 2
-Ld.Text = "Loading shinhub..."; Ld.TextColor3 = Color3.fromRGB(0, 210, 255); Ld.Font = Enum.Font.GothamBold; Ld.TextSize = 14
-task.wait(1.6); Ld:Destroy()
+-- 1. 5-SECOND SPINNING LOADING SCREEN
+local LBox = Instance.new("Frame", S)
+LBox.Size = UDim2.new(0, 250, 0, 175); LBox.Position = UDim2.new(0.5, -125, 0.5, -87)
+LBox.BackgroundColor3 = Color3.fromRGB(13, 16, 22); LBox.BorderSizePixel = 0
+Instance.new("UICorner", LBox).CornerRadius = UDim.new(0, 10)
+
+local Ring = Instance.new("Frame", LBox)
+Ring.Size = UDim2.new(0, 50, 0, 50); Ring.Position = UDim2.new(0.5, -25, 0, 24)
+Ring.BackgroundTransparency = 1
+Instance.new("UICorner", Ring).CornerRadius = UDim.new(1, 0)
+
+local RStroke = Instance.new("UIStroke", Ring)
+RStroke.Color = Color3.fromRGB(0, 210, 255); RStroke.Thickness = 4
+
+local Grad = Instance.new("UIGradient", RStroke)
+Grad.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(140, 240, 255)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0, 210, 255)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(20, 25, 34))
+})
+
+local LTitle = Instance.new("TextLabel", LBox)
+LTitle.Size = UDim2.new(1, 0, 0, 26); LTitle.Position = UDim2.new(0, 0, 0, 88); LTitle.BackgroundTransparency = 1
+LTitle.Text = "shinhub"; LTitle.TextColor3 = Color3.new(1, 1, 1); LTitle.Font = Enum.Font.GothamBold; LTitle.TextSize = 18
+
+local LSub = Instance.new("TextLabel", LBox)
+LSub.Size = UDim2.new(1, -20, 0, 20); LSub.Position = UDim2.new(0, 10, 0, 118); LSub.BackgroundTransparency = 1
+LSub.Text = "Looking for supported executor..."; LSub.TextColor3 = Color3.fromRGB(0, 210, 255); LSub.Font = Enum.Font.Gotham; LSub.TextSize = 12
+
+local spin = R.RenderStepped:Connect(function(dt)
+    Grad.Rotation = (Grad.Rotation + (dt * 260)) % 360
+end)
+
+local execName = (identifyexecutor and identifyexecutor()) or "Delta iOS"
+for _, msg in ipairs({
+    "Looking for supported executor...",
+    "Detected: " .. execName,
+    "Loading DOORS modules...",
+    "Preparing side-panel UI...",
+    "Loaded!"
+}) do
+    LSub.Text = msg
+    task.wait(1)
+end
+
+spin:Disconnect()
+LBox:Destroy()
 
 -- 2. TOGGLE PILL & MAIN WINDOW
 local Pill = Instance.new("TextButton", S)
-Pill.Size = UDim2.new(0, 75, 0, 28); Pill.Position = UDim2.new(0, 15, 0.45, 0)
-Pill.BackgroundColor3 = Color3.fromRGB(15, 18, 24); Pill.BorderColor3 = Color3.fromRGB(0, 210, 255); Pill.BorderSizePixel = 2
-Pill.Text = "shinhub"; Pill.TextColor3 = Color3.new(1, 1, 1); Pill.Font = Enum.Font.GothamBold; Pill.TextSize = 12; Pill.Active = true; Pill.Draggable = true
+Pill.Size = UDim2.new(0, 80, 0, 30); Pill.Position = UDim2.new(0, 15, 0.45, 0)
+Pill.BackgroundColor3 = Color3.fromRGB(15, 18, 24); Pill.BorderSizePixel = 0
+Pill.Text = "shinhub"; Pill.TextColor3 = Color3.fromRGB(0, 210, 255); Pill.Font = Enum.Font.GothamBold; Pill.TextSize = 12; Pill.Active = true; Pill.Draggable = true
+Instance.new("UICorner", Pill).CornerRadius = UDim.new(0, 8)
 
 local M = Instance.new("Frame", S)
 M.Size = UDim2.new(0, 340, 0, 210); M.Position = UDim2.new(0.5, -170, 0.5, -105)
-M.BackgroundColor3 = Color3.fromRGB(12, 15, 20); M.BorderColor3 = Color3.fromRGB(0, 210, 255); M.BorderSizePixel = 2
-M.Active = true; M.Draggable = true
+M.BackgroundColor3 = Color3.fromRGB(12, 15, 20); M.BorderSizePixel = 0; M.Active = true; M.Draggable = true
+Instance.new("UICorner", M).CornerRadius = UDim.new(0, 8)
 
 -- SIDE PANEL
 local Side = Instance.new("Frame", M)
-Side.Size = UDim2.new(0, 95, 1, 0); Side.BackgroundColor3 = Color3.fromRGB(20, 25, 34); Side.BorderColor3 = Color3.fromRGB(0, 210, 255); Side.BorderSizePixel = 1
+Side.Size = UDim2.new(0, 95, 1, 0); Side.BackgroundColor3 = Color3.fromRGB(20, 25, 34); Side.BorderSizePixel = 0
+Instance.new("UICorner", Side).CornerRadius = UDim.new(0, 8)
 
 local Brand = Instance.new("TextLabel", Side)
-Brand.Size = UDim2.new(1, 0, 0, 32); Brand.BackgroundColor3 = Color3.fromRGB(15, 18, 24); Brand.BorderSizePixel = 0
-Brand.Text = "shinhub"; Brand.TextColor3 = Color3.fromRGB(0, 210, 255); Brand.Font = Enum.Font.GothamBold; Brand.TextSize = 14
+Brand.Size = UDim2.new(1, 0, 0, 34); Brand.BackgroundTransparency = 1
+Brand.Text = "shinhub"; Brand.TextColor3 = Color3.fromRGB(0, 210, 255); Brand.Font = Enum.Font.GothamBold; Brand.TextSize = 15
 
 local Pages, Btns = {}, {}
 local function Tab(name, y)
@@ -40,8 +84,9 @@ local function Tab(name, y)
 
     local b = Instance.new("TextButton", Side)
     b.Size = UDim2.new(1, -12, 0, 30); b.Position = UDim2.new(0, 6, 0, y)
-    b.BackgroundColor3 = y == 40 and Color3.fromRGB(0, 210, 255) or Color3.fromRGB(28, 34, 46)
+    b.BackgroundColor3 = y == 40 and Color3.fromRGB(0, 210, 255) or Color3.fromRGB(28, 34, 46); b.BorderSizePixel = 0
     b.Text = name; b.TextColor3 = y == 40 and Color3.fromRGB(10, 15, 20) or Color3.new(1, 1, 1); b.Font = Enum.Font.GothamBold; b.TextSize = 12
+    Instance.new("UICorner", b).CornerRadius = UDim.new(0, 6)
     Btns[name] = b
 
     b.MouseButton1Click:Connect(function()
@@ -59,37 +104,48 @@ local T1 = Tab("Movement", 40)
 local T2 = Tab("ESPs", 76)
 local T3 = Tab("Visuals", 112)
 
--- SLIDING TOGGLE SWITCHES
+-- MODERN SLIDING TOGGLE SWITCHES
 local On = { Spd = false, Noc = false, Fly = false, Ent = false, Item = false, Gold = false, Brt = false }
 local function Sw(tab, y, k, txt)
     local row = Instance.new("TextButton", tab)
-    row.Size = UDim2.new(0, 225, 0, 32); row.Position = UDim2.new(0, 8, 0, y)
-    row.BackgroundColor3 = Color3.fromRGB(20, 25, 34); row.BorderColor3 = Color3.fromRGB(40, 48, 62); row.Text = ""
+    row.Size = UDim2.new(0, 225, 0, 34); row.Position = UDim2.new(0, 8, 0, y)
+    row.BackgroundColor3 = Color3.fromRGB(22, 27, 36); row.BorderSizePixel = 0; row.Text = ""
+    Instance.new("UICorner", row).CornerRadius = UDim.new(0, 8)
 
     local lbl = Instance.new("TextLabel", row)
-    lbl.Size = UDim2.new(1, -50, 1, 0); lbl.Position = UDim2.new(0, 10, 0, 0); lbl.BackgroundTransparency = 1
-    lbl.Text = txt; lbl.TextColor3 = Color3.new(1, 1, 1); lbl.Font = Enum.Font.Gotham; lbl.TextSize = 12; lbl.TextXAlignment = Enum.TextXAlignment.Left
+    lbl.Size = UDim2.new(1, -56, 1, 0); lbl.Position = UDim2.new(0, 12, 0, 0); lbl.BackgroundTransparency = 1
+    lbl.Text = txt; lbl.TextColor3 = Color3.fromRGB(230, 235, 245); lbl.Font = Enum.Font.GothamSemibold; lbl.TextSize = 12; lbl.TextXAlignment = Enum.TextXAlignment.Left
 
     local bg = Instance.new("Frame", row)
-    bg.Size = UDim2.new(0, 34, 0, 16); bg.Position = UDim2.new(1, -42, 0.5, -8); bg.BackgroundColor3 = Color3.fromRGB(45, 52, 65); bg.BorderSizePixel = 0
+    bg.Size = UDim2.new(0, 38, 0, 20); bg.Position = UDim2.new(1, -46, 0.5, -10)
+    bg.BackgroundColor3 = Color3.fromRGB(40, 48, 62); bg.BorderSizePixel = 0
+    Instance.new("UICorner", bg).CornerRadius = UDim.new(1, 0)
 
     local dot = Instance.new("Frame", bg)
-    dot.Size = UDim2.new(0, 12, 0, 12); dot.Position = UDim2.new(0, 2, 0.5, -6); dot.BackgroundColor3 = Color3.new(1, 1, 1); dot.BorderSizePixel = 0
+    dot.Size = UDim2.new(0, 14, 0, 14); dot.Position = UDim2.new(0, 3, 0.5, -7)
+    dot.BackgroundColor3 = Color3.fromRGB(190, 200, 215); dot.BorderSizePixel = 0
+    Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
 
     row.MouseButton1Click:Connect(function()
         On[k] = not On[k]
-        bg.BackgroundColor3 = On[k] and Color3.fromRGB(0, 210, 255) or Color3.fromRGB(45, 52, 65)
-        dot.Position = On[k] and UDim2.new(1, -14, 0.5, -6) or UDim2.new(0, 2, 0.5, -6)
+        local active = On[k]
+        T:Create(bg, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+            BackgroundColor3 = active and Color3.fromRGB(0, 210, 255) or Color3.fromRGB(40, 48, 62)
+        }):Play()
+        T:Create(dot, TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+            Position = active and UDim2.new(1, -17, 0.5, -7) or UDim2.new(0, 3, 0.5, -7),
+            BackgroundColor3 = active and Color3.fromRGB(12, 16, 22) or Color3.fromRGB(190, 200, 215)
+        }):Play()
     end)
 end
 
 Sw(T1, 12, "Spd", "Speed Boost (21)")
-Sw(T1, 50, "Noc", "Noclip")
-Sw(T1, 88, "Fly", "Fly")
+Sw(T1, 52, "Noc", "Noclip")
+Sw(T1, 92, "Fly", "Fly")
 
 Sw(T2, 12, "Ent", "Entity ESP")
-Sw(T2, 50, "Item", "Door & Key ESP")
-Sw(T2, 88, "Gold", "Gold & Chest ESP")
+Sw(T2, 52, "Item", "Door & Key ESP")
+Sw(T2, 92, "Gold", "Gold & Chest ESP")
 
 Sw(T3, 12, "Brt", "Fullbright")
 
