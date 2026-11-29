@@ -121,7 +121,7 @@ R.Heartbeat:Connect(function()
     local c = P.Character; local h = c and c:FindFirstChildOfClass("Humanoid"); local r = c and c:FindFirstChild("HumanoidRootPart"); local cam = workspace.CurrentCamera
     if h then
         local st = h:GetState(); local busy = (st == Enum.HumanoidStateType.Climbing or st == Enum.HumanoidStateType.Seated or h.HipHeight < 1.5)
-        if On.Spd and not busy then h.WalkSpeed = math.clamp(Val.Spd, 16, 20); if cam then cam.FieldOfView = 105 end
+        if On.Spd and not busy then h.WalkSpeed = math.clamp(Val.Spd, 16, 75); if cam then cam.FieldOfView = 105 end
         else h.WalkSpeed = 16; if cam and not On.Spd then cam.FieldOfView = 70 end end
     end
     if c and On.Noc then for _, p in ipairs(c:GetDescendants()) do if p:IsA("BasePart") then p.CanCollide = false end end end
