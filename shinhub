@@ -1,0 +1,482 @@
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+local ParentGui = pcall(function() return CoreGui.Name end) and CoreGui or Players.LocalPlayer:WaitForChild("PlayerGui")
+
+if ParentGui:FindFirstChild("Shinhub") then ParentGui.Shinhub:Destroy() end
+
+local Gui = Instance.new("ScreenGui", ParentGui)
+Gui.Name = "Shinhub"
+Gui.ResetOnSpawn = false
+
+local Pill = Instance.new("TextButton", Gui)
+Pill.Size = UDim2.new(0, 85, 0, 32)
+Pill.Position = UDim2.new(0, 15, 0.45, 0)
+Pill.BackgroundColor3 = Color3.fromRGB(15, 18, 24)
+Pill.BorderColor3 = Color3.fromRGB(0, 210, 255)
+Pill.BorderSizePixel = 2
+Pill.Text = "shinhub"
+Pill.TextColor3 = Color3.new(1, 1, 1)
+Pill.Font = Enum.Font.GothamBold
+Pill.TextSize = 13
+Pill.Active = true
+Pill.Draggable = true
+
+local Main = Instance.new("Frame", Gui)
+Main.Size = UDim2.new(0, 420, 0, 260)
+Main.Position = UDim2.new(0.5, -210, 0.5, -130)
+Main.BackgroundColor3 = Color3.fromRGB(13, 16, 22)
+Main.BorderColor3 = Color3.fromRGB(0, 210, 255)
+Main.BorderSizePixel = 2
+Main.Active = true
+Main.Draggable = true
+
+local Side = Instance.new("Frame", Main)
+Side.Size = UDim2.new(0, 115, 1, 0)
+Side.BackgroundColor3 = Color3.fromRGB(18, 22, 30)
+Side.BorderSizePixel = 0
+
+local Title = Instance.new("TextLabel", Side)
+Title.Size = UDim2.new(1, 0, 0, 36)
+Title.BackgroundTransparency = 1
+Title.Text = "shinhub"
+Title.TextColor3 = Color3.fromRGB(0, 210, 255)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 16
+
+Pill.MouseButton1Click:Connect(function() Main.Visible = not Main.Visible end)
+-- =============================================================================
+-- KEY SYSTEM (PASTE AT THE TOP OF YOUR SCRIPT)
+-- =============================================================================
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+local ParentGui = pcall(function() return CoreGui.Name end) and CoreGui or Players.LocalPlayer:WaitForChild("PlayerGui")
+
+if ParentGui:FindFirstChild("ShinhubKey") then ParentGui.ShinhubKey:Destroy() end
+
+local ValidKey = "shinhub-2026" -- Change your key here!
+local KeyLink = "https://discord.gg" -- Change your link here!
+local Unlocked = false
+
+local KeyGui = Instance.new("ScreenGui", ParentGui)
+KeyGui.Name = "ShinhubKey"
+KeyGui.ResetOnSpawn = false
+
+local Box = Instance.new("Frame", KeyGui)
+Box.Size = UDim2.new(0, 300, 0, 165)
+Box.Position = UDim2.new(0.5, -150, 0.5, -82)
+Box.BackgroundColor3 = Color3.fromRGB(13, 16, 22)
+Box.BorderColor3 = Color3.fromRGB(0, 210, 255)
+Box.BorderSizePixel = 2
+Box.Active = true
+Box.Draggable = true
+
+local Top = Instance.new("TextLabel", Box)
+Top.Size = UDim2.new(1, 0, 0, 32)
+Top.BackgroundColor3 = Color3.fromRGB(18, 22, 30)
+Top.BorderSizePixel = 0
+Top.Text = "  shinhub | Key System"
+Top.TextColor3 = Color3.fromRGB(0, 210, 255)
+Top.Font = Enum.Font.GothamBold
+Top.TextSize = 14
+Top.TextXAlignment = Enum.TextXAlignment.Left
+
+local Msg = Instance.new("TextLabel", Box)
+Msg.Size = UDim2.new(1, -20, 0, 20)
+Msg.Position = UDim2.new(0, 10, 0, 38)
+Msg.BackgroundTransparency = 1
+Msg.Text = "Enter key to unlock shinhub"
+Msg.TextColor3 = Color3.fromRGB(180, 190, 205)
+Msg.Font = Enum.Font.Gotham
+Msg.TextSize = 12
+Msg.TextXAlignment = Enum.TextXAlignment.Left
+
+local Input = Instance.new("TextBox", Box)
+Input.Size = UDim2.new(1, -20, 0, 32)
+Input.Position = UDim2.new(0, 10, 0, 64)
+Input.BackgroundColor3 = Color3.fromRGB(22, 26, 35)
+Input.BorderColor3 = Color3.fromRGB(50, 60, 75)
+Input.BorderSizePixel = 1
+Input.PlaceholderText = "Paste key here..."
+Input.Text = ""
+Input.TextColor3 = Color3.new(1, 1, 1)
+Input.Font = Enum.Font.Gotham
+Input.TextSize = 13
+
+local VerifyBtn = Instance.new("TextButton", Box)
+VerifyBtn.Size = UDim2.new(0.48, -12, 0, 32)
+VerifyBtn.Position = UDim2.new(0, 10, 0, 110)
+VerifyBtn.BackgroundColor3 = Color3.fromRGB(0, 210, 255)
+VerifyBtn.BorderSizePixel = 0
+VerifyBtn.Text = "Verify Key"
+VerifyBtn.TextColor3 = Color3.fromRGB(10, 15, 20)
+VerifyBtn.Font = Enum.Font.GothamBold
+VerifyBtn.TextSize = 13
+
+local CopyBtn = Instance.new("TextButton", Box)
+CopyBtn.Size = UDim2.new(0.48, -12, 0, 32)
+CopyBtn.Position = UDim2.new(0.52, 2, 0, 110)
+CopyBtn.BackgroundColor3 = Color3.fromRGB(24, 30, 42)
+CopyBtn.BorderColor3 = Color3.fromRGB(50, 60, 75)
+CopyBtn.BorderSizePixel = 1
+CopyBtn.Text = "Get Key"
+CopyBtn.TextColor3 = Color3.new(1, 1, 1)
+CopyBtn.Font = Enum.Font.GothamSemibold
+CopyBtn.TextSize = 13
+
+CopyBtn.MouseButton1Click:Connect(function()
+    if setclipboard then setclipboard(KeyLink) end
+    Msg.Text = "Link copied to clipboard!"
+    Msg.TextColor3 = Color3.fromRGB(0, 210, 255)
+end)
+
+VerifyBtn.MouseButton1Click:Connect(function()
+    if Input.Text == ValidKey then
+        Msg.Text = "Key accepted!"
+        Msg.TextColor3 = Color3.fromRGB(80, 255, 140)
+        task.wait(0.3)
+        Unlocked = true
+    else
+        Msg.Text = "Wrong key! Try again."
+        Msg.TextColor3 = Color3.fromRGB(255, 80, 80)
+    end
+end)
+
+repeat task.wait(0.1) until Unlocked
+KeyGui:Destroy()
+
+-- =============================================================================
+-- YOUR MENU CODE RUNS RIGHT BELOW THIS LINE
+-- =============================================================================
+local P = game:GetService("Players").LocalPlayer
+local L = game:GetService("Lighting")
+local R = game:GetService("RunService")
+local G = game:GetService("CoreGui")
+
+if G:FindFirstChild("Shin") then G.Shin:Destroy() end
+local S = Instance.new("ScreenGui", G); S.Name = "Shin"
+
+-- Key Box
+local K = Instance.new("TextBox", S)
+K.Size = UDim2.new(0, 220, 0, 36); K.Position = UDim2.new(0.5, -110, 0.5, -18)
+K.BackgroundColor3 = Color3.fromRGB(15, 18, 24); K.BorderColor3 = Color3.fromRGB(0, 210, 255)
+K.PlaceholderText = "Key: shinhub-2026"; K.Text = ""; K.TextColor3 = Color3.new(1, 1, 1)
+
+repeat task.wait(0.1) until K.Text == "shinhub-2026"
+K:Destroy()
+
+-- Loading
+local Ld = Instance.new("TextLabel", S)
+Ld.Size = UDim2.new(0, 220, 0, 36); Ld.Position = UDim2.new(0.5, -110, 0.5, -18)
+Ld.BackgroundColor3 = Color3.fromRGB(15, 18, 24); Ld.BorderColor3 = Color3.fromRGB(0, 210, 255)
+Ld.Text = "Loading shinhub..."; Ld.TextColor3 = Color3.fromRGB(0, 210, 255)
+task.wait(1.5)
+Ld:Destroy()
+
+-- Menu & Pill
+local Pill = Instance.new("TextButton", S)
+Pill.Size = UDim2.new(0, 75, 0, 28); Pill.Position = UDim2.new(0, 15, 0.45, 0)
+Pill.BackgroundColor3 = Color3.fromRGB(15, 18, 24); Pill.BorderColor3 = Color3.fromRGB(0, 210, 255)
+Pill.Text = "shinhub"; Pill.TextColor3 = Color3.new(1, 1, 1); Pill.Active = true; Pill.Draggable = true
+
+local M = Instance.new("Frame", S)
+M.Size = UDim2.new(0, 280, 0, 180); M.Position = UDim2.new(0.5, -140, 0.5, -90)
+M.BackgroundColor3 = Color3.fromRGB(13, 16, 22); M.BorderColor3 = Color3.fromRGB(0, 210, 255)
+M.Active = true; M.Draggable = true
+
+local Side = Instance.new("Frame", M)
+Side.Size = UDim2.new(0, 80, 1, 0); Side.BackgroundColor3 = Color3.fromRGB(18, 22, 30); Side.BorderSizePixel = 0
+
+local On = { Spd = false, Brt = false, ESP = false }
+local function Sw(y, k, txt)
+    local b = Instance.new("TextButton", M)
+    b.Size = UDim2.new(0, 180, 0, 30); b.Position = UDim2.new(0, 90, 0, y)
+    b.BackgroundColor3 = Color3.fromRGB(22, 26, 35); b.TextColor3 = Color3.new(1, 1, 1)
+    b.Text = txt .. ": OFF"
+    b.MouseButton1Click:Connect(function()
+        On[k] = not On[k]
+        b.Text = txt .. (On[k] and ": ON" or ": OFF")
+        b.BorderColor3 = On[k] and Color3.fromRGB(0, 210, 255) or Color3.fromRGB(50, 50, 50)
+    end)
+end
+
+Sw(15, "Spd", "Speed (21)")
+Sw(55, "Brt", "Fullbright")
+Sw(95, "ESP", "DOORS ESP")
+
+R.Heartbeat:Connect(function()
+    if not S.Parent then return end
+    if On.Brt then L.Brightness = 2; L.ClockTime = 14; L.FogEnd = 1e5; L.GlobalShadows = false end
+    local h = P.Character and P.Character:FindFirstChildOfClass("Humanoid")
+    if h then h.WalkSpeed = On.Spd and 21 or 16 end
+end)
+
+task.spawn(function()
+    while task.wait(1) do
+        if not S.Parent then break end
+        if On.ESP then
+            for _, v in ipairs(workspace:GetDescendants()) do
+                if (v.Name == "Door" or v.Name == "KeyObtain" or v.Name == "RushMoving") and not v:FindFirstChild("H") then
+                    local hl = Instance.new("Highlight", v); hl.Name = "H"; hl.FillColor = Color3.fromRGB(0, 210, 255)
+                end
+            end
+        end
+    end
+end)
+
+Pill.MouseButton1Click:Connect(function() M.Visible = not M.Visible end)
+local P = game:GetService("Players").LocalPlayer
+local L = game:GetService("Lighting")
+local R = game:GetService("RunService")
+local G = game:GetService("CoreGui")
+
+if G:FindFirstChild("Shin") then G.Shin:Destroy() end
+local S = Instance.new("ScreenGui", G); S.Name = "Shin"
+
+-- Key
+local K = Instance.new("TextBox", S)
+K.Size = UDim2.new(0, 220, 0, 36); K.Position = UDim2.new(0.5, -110, 0.5, -18)
+K.BackgroundColor3 = Color3.fromRGB(15, 18, 24); K.BorderColor3 = Color3.fromRGB(0, 210, 255)
+K.PlaceholderText = "Key: shinhub-2026"; K.Text = ""; K.TextColor3 = Color3.new(1, 1, 1)
+repeat task.wait(0.1) until K.Text == "shinhub-2026"
+K:Destroy()
+
+-- Loader
+local Ld = Instance.new("TextLabel", S)
+Ld.Size = UDim2.new(0, 220, 0, 36); Ld.Position = UDim2.new(0.5, -110, 0.5, -18)
+Ld.BackgroundColor3 = Color3.fromRGB(15, 18, 24); Ld.BorderColor3 = Color3.fromRGB(0, 210, 255)
+Ld.Text = "Loading shinhub..."; Ld.TextColor3 = Color3.fromRGB(0, 210, 255)
+task.wait(1.5); Ld:Destroy()
+
+-- Pill & Window
+local Pill = Instance.new("TextButton", S)
+Pill.Size = UDim2.new(0, 75, 0, 28); Pill.Position = UDim2.new(0, 15, 0.45, 0)
+Pill.BackgroundColor3 = Color3.fromRGB(15, 18, 24); Pill.BorderColor3 = Color3.fromRGB(0, 210, 255)
+Pill.Text = "shinhub"; Pill.TextColor3 = Color3.new(1, 1, 1); Pill.Active = true; Pill.Draggable = true
+
+local M = Instance.new("Frame", S)
+M.Size = UDim2.new(0, 300, 0, 195); M.Position = UDim2.new(0.5, -150, 0.5, -97)
+M.BackgroundColor3 = Color3.fromRGB(13, 16, 22); M.BorderColor3 = Color3.fromRGB(0, 210, 255)
+M.Active = true; M.Draggable = true
+
+local Side = Instance.new("Frame", M)
+Side.Size = UDim2.new(0, 80, 1, 0); Side.BackgroundColor3 = Color3.fromRGB(18, 22, 30); Side.BorderSizePixel = 0
+
+local Pages = {}
+local function Tab(name, y)
+    local p = Instance.new("Frame", M)
+    p.Size = UDim2.new(1, -85, 1, 0); p.Position = UDim2.new(0, 85, 0, 0); p.BackgroundTransparency = 1; p.Visible = (y == 10)
+    Pages[name] = p
+    local b = Instance.new("TextButton", Side)
+    b.Size = UDim2.new(1, -10, 0, 28); b.Position = UDim2.new(0, 5, 0, y)
+    b.BackgroundColor3 = Color3.fromRGB(24, 30, 42); b.Text = name; b.TextColor3 = Color3.fromRGB(0, 210, 255)
+    b.MouseButton1Click:Connect(function()
+        for k, v in pairs(Pages) do v.Visible = (k == name) end
+    end)
+    return p
+end
+
+local T1 = Tab("Move", 10)
+local T2 = Tab("ESP", 44)
+local T3 = Tab("Vis", 78)
+
+local On = { Spd = false, Noc = false, Fly = false, Ent = false, Item = false, Gold = false, Brt = false }
+local function Sw(tab, y, k, txt)
+    local b = Instance.new("TextButton", tab)
+    b.Size = UDim2.new(0, 195, 0, 30); b.Position = UDim2.new(0, 10, 0, y)
+    b.BackgroundColor3 = Color3.fromRGB(22, 26, 35); b.TextColor3 = Color3.new(1, 1, 1); b.Text = txt .. ": OFF"
+    b.MouseButton1Click:Connect(function()
+        On[k] = not On[k]
+        b.Text = txt .. (On[k] and ": ON" or ": OFF")
+        b.BorderColor3 = On[k] and Color3.fromRGB(0, 210, 255) or Color3.fromRGB(50, 50, 50)
+    end)
+end
+
+Sw(T1, 12, "Spd", "Speed (21)")
+Sw(T1, 50, "Noc", "Noclip")
+Sw(T1, 88, "Fly", "Fly")
+
+Sw(T2, 12, "Ent", "Entity ESP")
+Sw(T2, 50, "Item", "Door & Key ESP")
+Sw(T2, 88, "Gold", "Gold & Chest ESP")
+
+Sw(T3, 12, "Brt", "Fullbright")
+
+local bv
+R.Heartbeat:Connect(function()
+    if not S.Parent then return end
+    if On.Brt then L.Brightness = 2; L.ClockTime = 14; L.FogEnd = 1e5; L.GlobalShadows = false end
+    local c = P.Character
+    local h = c and c:FindFirstChildOfClass("Humanoid")
+    local r = c and c:FindFirstChild("HumanoidRootPart")
+    if h then h.WalkSpeed = On.Spd and 21 or 16 end
+    if c and On.Noc then
+        for _, p in ipairs(c:GetDescendants()) do if p:IsA("BasePart") then p.CanCollide = false end end
+    end
+    if r and h and On.Fly then
+        if not bv then bv = Instance.new("BodyVelocity", r); bv.MaxForce = Vector3.new(9e9, 9e9, 9e9) end
+        bv.Velocity = h.MoveDirection * 22
+    elseif bv then bv:Destroy(); bv = nil end
+end)
+
+local Ents = { RushMoving = 1, AmbushMoving = 1, Eyes = 1, FigureRagdoll = 1, SeekMoving = 1, A60 = 1, A120 = 1 }
+local function Hl(o, col)
+    if not o:FindFirstChild("H") then
+        local h = Instance.new("Highlight", o); h.Name = "H"; h.FillColor = col
+    end
+end
+
+task.spawn(function()
+    while task.wait(0.8) do
+        if not S.Parent then break end
+        for _, v in ipairs(workspace:GetDescendants()) do
+            if On.Ent and Ents[v.Name] then Hl(v, Color3.fromRGB(255, 60, 60))
+            elseif On.Item and (v.Name == "Door" or v.Name == "KeyObtain" or v.Name == "LeverForGate") then Hl(v, Color3.fromRGB(0, 255, 140))
+            elseif On.Gold and (v.Name == "GoldPile" or v.Name == "ChestBox" or v.Name == "ChestBoxLocked") then Hl(v, Color3.fromRGB(255, 215, 50)) end
+        end
+    end
+end)
+
+Pill.MouseButton1Click:Connect(function() M.Visible = not M.Visible end)
+local P = game:GetService("Players").LocalPlayer
+local L = game:GetService("Lighting")
+local R = game:GetService("RunService")
+local U = game:GetService("UserInputService")
+local G = game:GetService("CoreGui")
+
+if G:FindFirstChild("Shin") then G.Shin:Destroy() end
+local S = Instance.new("ScreenGui", G); S.Name = "Shin"
+
+-- Key
+local K = Instance.new("TextBox", S)
+K.Size = UDim2.new(0, 220, 0, 36); K.Position = UDim2.new(0.5, -110, 0.5, -18)
+K.BackgroundColor3 = Color3.fromRGB(15, 18, 24); K.BorderColor3 = Color3.fromRGB(0, 210, 255)
+K.PlaceholderText = "Key: shinhub-2026"; K.Text = ""; K.TextColor3 = Color3.new(1, 1, 1)
+repeat task.wait(0.1) until K.Text == "shinhub-2026"
+K:Destroy()
+
+-- Loader
+local Ld = Instance.new("TextLabel", S)
+Ld.Size = UDim2.new(0, 220, 0, 36); Ld.Position = UDim2.new(0.5, -110, 0.5, -18)
+Ld.BackgroundColor3 = Color3.fromRGB(15, 18, 24); Ld.BorderColor3 = Color3.fromRGB(0, 210, 255)
+Ld.Text = "Loading shinhub..."; Ld.TextColor3 = Color3.fromRGB(0, 210, 255)
+task.wait(1.5); Ld:Destroy()
+
+-- Pill & Window
+local Pill = Instance.new("TextButton", S)
+Pill.Size = UDim2.new(0, 75, 0, 28); Pill.Position = UDim2.new(0, 15, 0.45, 0)
+Pill.BackgroundColor3 = Color3.fromRGB(15, 18, 24); Pill.BorderColor3 = Color3.fromRGB(0, 210, 255)
+Pill.Text = "shinhub"; Pill.TextColor3 = Color3.new(1, 1, 1); Pill.Active = true; Pill.Draggable = true
+
+local M = Instance.new("Frame", S)
+M.Size = UDim2.new(0, 310, 0, 210); M.Position = UDim2.new(0.5, -155, 0.5, -105)
+M.BackgroundColor3 = Color3.fromRGB(13, 16, 22); M.BorderColor3 = Color3.fromRGB(0, 210, 255)
+M.Active = true; M.Draggable = true
+
+local Side = Instance.new("Frame", M)
+Side.Size = UDim2.new(0, 80, 1, 0); Side.BackgroundColor3 = Color3.fromRGB(18, 22, 30); Side.BorderSizePixel = 0
+
+local Pages = {}
+local function Tab(name, y)
+    local p = Instance.new("Frame", M)
+    p.Size = UDim2.new(1, -85, 1, 0); p.Position = UDim2.new(0, 85, 0, 0); p.BackgroundTransparency = 1; p.Visible = (y == 10)
+    Pages[name] = p
+    local b = Instance.new("TextButton", Side)
+    b.Size = UDim2.new(1, -10, 0, 28); b.Position = UDim2.new(0, 5, 0, y)
+    b.BackgroundColor3 = Color3.fromRGB(24, 30, 42); b.Text = name; b.TextColor3 = Color3.fromRGB(0, 210, 255)
+    b.MouseButton1Click:Connect(function()
+        for k, v in pairs(Pages) do v.Visible = (k == name) end
+    end)
+    return p
+end
+
+local T1 = Tab("Move", 10)
+local T2 = Tab("ESP", 44)
+local T3 = Tab("Vis", 78)
+local T4 = Tab("Set", 112)
+
+local On = { Spd = false, Noc = false, Fly = false, Ent = false, Item = false, Gold = false, Brt = false, FOV = false }
+local Val = { Spd = 21, FOV = 90 }
+
+local function Sw(tab, y, k, txt)
+    local b = Instance.new("TextButton", tab)
+    b.Size = UDim2.new(0, 205, 0, 28); b.Position = UDim2.new(0, 10, 0, y)
+    b.BackgroundColor3 = Color3.fromRGB(22, 26, 35); b.TextColor3 = Color3.new(1, 1, 1); b.Text = txt .. ": OFF"
+    b.MouseButton1Click:Connect(function()
+        On[k] = not On[k]
+        b.Text = txt .. (On[k] and ": ON" or ": OFF")
+        b.BorderColor3 = On[k] and Color3.fromRGB(0, 210, 255) or Color3.fromRGB(50, 50, 50)
+        if k == "FOV" and not On.FOV and workspace.CurrentCamera then workspace.CurrentCamera.FieldOfView = 70 end
+    end)
+end
+
+local function Sld(tab, y, k, txt, minV, maxV, defV)
+    Val[k] = defV
+    local b = Instance.new("TextButton", tab)
+    b.Size = UDim2.new(0, 205, 0, 24); b.Position = UDim2.new(0, 10, 0, y)
+    b.BackgroundColor3 = Color3.fromRGB(18, 22, 30); b.TextColor3 = Color3.fromRGB(0, 210, 255); b.Text = txt .. ": " .. defV
+    local drag = false
+    local function upd(x)
+        local r = math.clamp((x - b.AbsolutePosition.X) / b.AbsoluteSize.X, 0, 1)
+        Val[k] = math.floor(minV + (maxV - minV) * r)
+        b.Text = txt .. ": " .. Val[k]
+    end
+    b.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then drag = true; upd(i.Position.X) end end)
+    U.InputChanged:Connect(function(i) if drag and (i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseMovement) then upd(i.Position.X) end end)
+    U.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then drag = false end end)
+end
+
+Sw(T1, 10, "Spd", "Speed Boost")
+Sld(T1, 42, "Spd", "WalkSpeed", 16, 23, 21)
+Sw(T1, 74, "Noc", "Noclip")
+Sw(T1, 108, "Fly", "Fly")
+
+Sw(T2, 10, "Ent", "Entity ESP")
+Sw(T2, 44, "Item", "Door & Key ESP")
+Sw(T2, 78, "Gold", "Gold & Chest ESP")
+
+Sw(T3, 10, "Brt", "Fullbright")
+Sw(T3, 44, "FOV", "Custom FOV")
+Sld(T3, 76, "FOV", "FOV", 70, 120, 90)
+
+local Unload = Instance.new("TextButton", T4)
+Unload.Size = UDim2.new(0, 205, 0, 30); Unload.Position = UDim2.new(0, 10, 0, 10)
+Unload.BackgroundColor3 = Color3.fromRGB(45, 20, 25); Unload.TextColor3 = Color3.fromRGB(255, 90, 90); Unload.Text = "Unload shinhub"
+Unload.MouseButton1Click:Connect(function() S:Destroy() end)
+
+local bv
+R.Heartbeat:Connect(function()
+    if not S.Parent then return end
+    if On.Brt then L.Brightness = 2; L.ClockTime = 14; L.FogEnd = 1e5; L.GlobalShadows = false end
+    if On.FOV and workspace.CurrentCamera then workspace.CurrentCamera.FieldOfView = Val.FOV end
+    local c = P.Character
+    local h = c and c:FindFirstChildOfClass("Humanoid")
+    local r = c and c:FindFirstChild("HumanoidRootPart")
+    if h then h.WalkSpeed = On.Spd and Val.Spd or 16 end
+    if c and On.Noc then
+        for _, p in ipairs(c:GetDescendants()) do if p:IsA("BasePart") then p.CanCollide = false end end
+    end
+    if r and h and On.Fly then
+        if not bv then bv = Instance.new("BodyVelocity", r); bv.MaxForce = Vector3.new(9e9, 9e9, 9e9) end
+        bv.Velocity = h.MoveDirection * 22
+    elseif bv then bv:Destroy(); bv = nil end
+end)
+
+local Ents = { RushMoving = 1, AmbushMoving = 1, Eyes = 1, FigureRagdoll = 1, SeekMoving = 1, A60 = 1, A120 = 1 }
+local function Hl(o, col)
+    if not o:FindFirstChild("H") then
+        local h = Instance.new("Highlight", o); h.Name = "H"; h.FillColor = col
+    end
+end
+
+task.spawn(function()
+    while task.wait(0.8) do
+        if not S.Parent then break end
+        for _, v in ipairs(workspace:GetDescendants()) do
+            if On.Ent and Ents[v.Name] then Hl(v, Color3.fromRGB(255, 60, 60))
+            elseif On.Item and (v.Name == "Door" or v.Name == "KeyObtain" or v.Name == "LeverForGate") then Hl(v, Color3.fromRGB(0, 255, 140))
+            elseif On.Gold and (v.Name == "GoldPile" or v.Name == "ChestBox" or v.Name == "ChestBoxLocked") then Hl(v, Color3.fromRGB(255, 215, 50)) end
+        end
+    end
+end)
+
+Pill.MouseButton1Click:Connect(function() M.Visible = not M.Visible end)
