@@ -1,150 +1,147 @@
+local P = game:GetService("Players").LocalPlayer
+local L = game:GetService("Lighting")
 local R = game:GetService("RunService")
+local U = game:GetService("UserInputService")
+local T = game:GetService("TweenService")
 local G = game:GetService("CoreGui")
+
 if G:FindFirstChild("Shin") then G.Shin:Destroy() end
 local S = Instance.new("ScreenGui", G); S.Name = "Shin"
 
-local Box = Instance.new("Frame", S)
-Box.Size = UDim2.new(0, 240, 0, 160); Box.Position = UDim2.new(0.5, -120, 0.5, -80)
-Box.BackgroundColor3 = Color3.fromRGB(13, 16, 22); Instance.new("UICorner", Box).CornerRadius = UDim.new(0, 10)
+local LBox = Instance.new("Frame", S)
+LBox.Size = UDim2.new(0, 250, 0, 175); LBox.Position = UDim2.new(0.5, -125, 0.5, -87)
+LBox.BackgroundColor3 = Color3.fromRGB(13, 16, 22); LBox.BorderSizePixel = 0
+Instance.new("UICorner", LBox).CornerRadius = UDim.new(0, 10)
 
-local Ring = Instance.new("Frame", Box)
-Ring.Size = UDim2.new(0, 48, 0, 48); Ring.Position = UDim2.new(0.5, -24, 0, 22); Ring.BackgroundTransparency = 1
+local Ring = Instance.new("Frame", LBox)
+Ring.Size = UDim2.new(0, 50, 0, 50); Ring.Position = UDim2.new(0.5, -25, 0, 24); Ring.BackgroundTransparency = 1
 Instance.new("UICorner", Ring).CornerRadius = UDim.new(1, 0)
-local St = Instance.new("UIStroke", Ring); St.Color = Color3.fromRGB(0, 210, 255); St.Thickness = 4
-local Gr = Instance.new("UIGradient", St)
-Gr.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.new(1,1,1)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0,210,255)), ColorSequenceKeypoint.new(1, Color3.fromRGB(20,25,34)) })
+local RStroke = Instance.new("UIStroke", Ring); RStroke.Color = Color3.fromRGB(0, 210, 255); RStroke.Thickness = 4
+local Grad = Instance.new("UIGradient", RStroke)
+Grad.Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(140, 240, 255)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(0, 210, 255)), ColorSequenceKeypoint.new(1, Color3.fromRGB(20, 25, 34)) })
 
-local Sub = Instance.new("TextLabel", Box)
-Sub.Size = UDim2.new(1, 0, 0, 24); Sub.Position = UDim2.new(0, 0, 0, 100); Sub.BackgroundTransparency = 1
-Sub.TextColor3 = Color3.fromRGB(0, 210, 255); Sub.Font = Enum.Font.GothamBold; Sub.TextSize = 12
+local LTitle = Instance.new("TextLabel", LBox)
+LTitle.Size = UDim2.new(1, 0, 0, 26); LTitle.Position = UDim2.new(0, 0, 0, 88); LTitle.BackgroundTransparency = 1
+LTitle.Text = "shinhub"; LTitle.TextColor3 = Color3.new(1, 1, 1); LTitle.Font = Enum.Font.GothamBold; LTitle.TextSize = 18
 
-local c = R.RenderStepped:Connect(function(dt) Gr.Rotation = (Gr.Rotation + dt * 260) % 360 end)
-for _, m in ipairs({ "Looking for supported executor...", "Detected: Delta iOS", "Loading Movement...", "Loading ESPs...", "Ready!" }) do
-    Sub.Text = m; task.wait(1)
+local LSub = Instance.new("TextLabel", LBox)
+LSub.Size = UDim2.new(1, -20, 0, 20); LSub.Position = UDim2.new(0, 10, 0, 118); LSub.BackgroundTransparency = 1
+LSub.TextColor3 = Color3.fromRGB(0, 210, 255); LSub.Font = Enum.Font.Gotham; LSub.TextSize = 12
+
+local spin = R.RenderStepped:Connect(function(dt) Grad.Rotation = (Grad.Rotation + (dt * 260)) % 360 end)
+local execName = (identifyexecutor and identifyexecutor()) or "Delta iOS"
+for _, msg in ipairs({ "Looking for supported executor...", "Detected: " .. execName, "Loading DOORS modules...", "Preparing side-panel UI...", "Loaded!" }) do
+    LSub.Text = msg; task.wait(1)
 end
-c:Disconnect(); Box:Destroy()
-local U = game:GetService("UserInputService")
-local T = game:GetService("TweenService")
-local S = game:GetService("CoreGui"):WaitForChild("Shin")
-
-getgenv().On = { Spd = false, Fly = false, Noc = false, Ent = false, Item = false, Gold = false, Brt = false }
-getgenv().Val = { Spd = 21, Fly = 22 }
-
+spin:Disconnect(); LBox:Destroy()
 local Pill = Instance.new("TextButton", S)
 Pill.Size = UDim2.new(0, 80, 0, 30); Pill.Position = UDim2.new(0, 15, 0.45, 0)
-Pill.BackgroundColor3 = Color3.fromRGB(15, 18, 24); Pill.Text = "shinhub"; Pill.TextColor3 = Color3.fromRGB(0, 210, 255)
-Pill.Font = Enum.Font.GothamBold; Pill.TextSize = 12; Pill.Active = true; Pill.Draggable = true
+Pill.BackgroundColor3 = Color3.fromRGB(15, 18, 24); Pill.BorderSizePixel = 0
+Pill.Text = "shinhub"; Pill.TextColor3 = Color3.fromRGB(0, 210, 255); Pill.Font = Enum.Font.GothamBold; Pill.TextSize = 12; Pill.Active = true; Pill.Draggable = true
 Instance.new("UICorner", Pill).CornerRadius = UDim.new(0, 8)
 
 local M = Instance.new("Frame", S)
 M.Size = UDim2.new(0, 355, 0, 255); M.Position = UDim2.new(0.5, -177, 0.5, -127)
-M.BackgroundColor3 = Color3.fromRGB(12, 15, 20); M.Active = true; M.Draggable = true
+M.BackgroundColor3 = Color3.fromRGB(12, 15, 20); M.BorderSizePixel = 0; M.Active = true; M.Draggable = true
 Instance.new("UICorner", M).CornerRadius = UDim.new(0, 8)
 
 local Side = Instance.new("Frame", M)
-Side.Size = UDim2.new(0, 95, 1, 0); Side.BackgroundColor3 = Color3.fromRGB(20, 25, 34)
+Side.Size = UDim2.new(0, 95, 1, 0); Side.BackgroundColor3 = Color3.fromRGB(20, 25, 34); Side.BorderSizePixel = 0
 Instance.new("UICorner", Side).CornerRadius = UDim.new(0, 8)
+
+local Brand = Instance.new("TextLabel", Side)
+Brand.Size = UDim2.new(1, 0, 0, 34); Brand.BackgroundTransparency = 1
+Brand.Text = "shinhub"; Brand.TextColor3 = Color3.fromRGB(0, 210, 255); Brand.Font = Enum.Font.GothamBold; Brand.TextSize = 15
 
 local Pages, Btns = {}, {}
 local function Tab(name, y)
     local p = Instance.new("Frame", M)
-    p.Size = UDim2.new(1, -100, 1, 0); p.Position = UDim2.new(0, 100, 0, 0); p.BackgroundTransparency = 1; p.Visible = (y == 20)
+    p.Size = UDim2.new(1, -100, 1, 0); p.Position = UDim2.new(0, 100, 0, 0); p.BackgroundTransparency = 1; p.Visible = (y == 40)
     Pages[name] = p
     local b = Instance.new("TextButton", Side)
     b.Size = UDim2.new(1, -12, 0, 30); b.Position = UDim2.new(0, 6, 0, y)
-    b.BackgroundColor3 = y == 20 and Color3.fromRGB(0, 210, 255) or Color3.fromRGB(28, 34, 46)
-    b.Text = name; b.TextColor3 = y == 20 and Color3.fromRGB(10, 15, 20) or Color3.new(1, 1, 1); b.Font = Enum.Font.GothamBold; b.TextSize = 12
+    b.BackgroundColor3 = y == 40 and Color3.fromRGB(0, 210, 255) or Color3.fromRGB(28, 34, 46); b.BorderSizePixel = 0
+    b.Text = name; b.TextColor3 = y == 40 and Color3.fromRGB(10, 15, 20) or Color3.new(1, 1, 1); b.Font = Enum.Font.GothamBold; b.TextSize = 12
     Instance.new("UICorner", b).CornerRadius = UDim.new(0, 6); Btns[name] = b
     b.MouseButton1Click:Connect(function()
         for k, v in pairs(Pages) do
-            v.Visible = (k == name)
-            Btns[k].BackgroundColor3 = (k == name) and Color3.fromRGB(0, 210, 255) or Color3.fromRGB(28, 34, 46)
-            Btns[k].TextColor3 = (k == name) and Color3.fromRGB(10, 15, 20) or Color3.new(1, 1, 1)
+            local act = (k == name); v.Visible = act
+            Btns[k].BackgroundColor3 = act and Color3.fromRGB(0, 210, 255) or Color3.fromRGB(28, 34, 46)
+            Btns[k].TextColor3 = act and Color3.fromRGB(10, 15, 20) or Color3.new(1, 1, 1)
         end
     end)
     return p
 end
 
-local T1, T2, T3 = Tab("Movement", 20), Tab("ESPs", 56), Tab("Visuals", 92)
+local T1, T2, T3 = Tab("Movement", 40), Tab("ESPs", 76), Tab("Visuals", 112)
+local On = { Spd = false, Noc = false, Fly = false, Ent = false, Item = false, Gold = false, Brt = false }
+local Val = { Spd = 20, Fly = 20 }
 
 local function Sw(tab, y, k, txt)
     local row = Instance.new("TextButton", tab)
-    row.Size = UDim2.new(0, 240, 0, 32); row.Position = UDim2.new(0, 6, 0, y); row.BackgroundColor3 = Color3.fromRGB(22, 27, 36); row.Text = ""
+    row.Size = UDim2.new(0, 240, 0, 32); row.Position = UDim2.new(0, 6, 0, y)
+    row.BackgroundColor3 = Color3.fromRGB(22, 27, 36); row.BorderSizePixel = 0; row.Text = ""
     Instance.new("UICorner", row).CornerRadius = UDim.new(0, 8)
     local lbl = Instance.new("TextLabel", row)
-    lbl.Size = UDim2.new(1, -56, 1, 0); lbl.Position = UDim2.new(0, 12, 0, 0); lbl.BackgroundTransparency = 1; lbl.Text = txt; lbl.TextColor3 = Color3.new(1, 1, 1); lbl.Font = Enum.Font.GothamSemibold; lbl.TextSize = 12; lbl.TextXAlignment = Enum.TextXAlignment.Left
-    local bg = Instance.new("Frame", row); bg.Size = UDim2.new(0, 38, 0, 20); bg.Position = UDim2.new(1, -46, 0.5, -10); bg.BackgroundColor3 = Color3.fromRGB(40, 48, 62); Instance.new("UICorner", bg).CornerRadius = UDim.new(1, 0)
-    local dot = Instance.new("Frame", bg); dot.Size = UDim2.new(0, 14, 0, 14); dot.Position = UDim2.new(0, 3, 0.5, -7); dot.BackgroundColor3 = Color3.fromRGB(190, 200, 215); Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
+    lbl.Size = UDim2.new(1, -56, 1, 0); lbl.Position = UDim2.new(0, 12, 0, 0); lbl.BackgroundTransparency = 1; lbl.Text = txt; lbl.TextColor3 = Color3.fromRGB(230, 235, 245); lbl.Font = Enum.Font.GothamSemibold; lbl.TextSize = 12; lbl.TextXAlignment = Enum.TextXAlignment.Left
+    local bg = Instance.new("Frame", row); bg.Size = UDim2.new(0, 38, 0, 20); bg.Position = UDim2.new(1, -46, 0.5, -10); bg.BackgroundColor3 = Color3.fromRGB(40, 48, 62); bg.BorderSizePixel = 0; Instance.new("UICorner", bg).CornerRadius = UDim.new(1, 0)
+    local dot = Instance.new("Frame", bg); dot.Size = UDim2.new(0, 14, 0, 14); dot.Position = UDim2.new(0, 3, 0.5, -7); dot.BackgroundColor3 = Color3.fromRGB(190, 200, 215); dot.BorderSizePixel = 0; Instance.new("UICorner", dot).CornerRadius = UDim.new(1, 0)
     row.MouseButton1Click:Connect(function()
-        On[k] = not On[k]
-        T:Create(bg, TweenInfo.new(0.15), { BackgroundColor3 = On[k] and Color3.fromRGB(0, 210, 255) or Color3.fromRGB(40, 48, 62) }):Play()
-        T:Create(dot, TweenInfo.new(0.15), { Position = On[k] and UDim2.new(1, -17, 0.5, -7) or UDim2.new(0, 3, 0.5, -7) }):Play()
+        On[k] = not On[k]; local active = On[k]
+        T:Create(bg, TweenInfo.new(0.18), { BackgroundColor3 = active and Color3.fromRGB(0, 210, 255) or Color3.fromRGB(40, 48, 62) }):Play()
+        T:Create(dot, TweenInfo.new(0.18), { Position = active and UDim2.new(1, -17, 0.5, -7) or UDim2.new(0, 3, 0.5, -7), BackgroundColor3 = active and Color3.fromRGB(12, 16, 22) or Color3.fromRGB(190, 200, 215) }):Play()
     end)
 end
 
 local function Sld(tab, y, k, txt, minV, maxV, defV)
-    local box = Instance.new("Frame", tab); box.Size = UDim2.new(0, 240, 0, 38); box.Position = UDim2.new(0, 6, 0, y); box.BackgroundColor3 = Color3.fromRGB(18, 22, 30); Instance.new("UICorner", box).CornerRadius = UDim.new(0, 8)
+    Val[k] = defV
+    local box = Instance.new("Frame", tab); box.Size = UDim2.new(0, 240, 0, 38); box.Position = UDim2.new(0, 6, 0, y); box.BackgroundColor3 = Color3.fromRGB(18, 22, 30); box.BorderSizePixel = 0; Instance.new("UICorner", box).CornerRadius = UDim.new(0, 8)
     local lbl = Instance.new("TextLabel", box); lbl.Size = UDim2.new(1, -16, 0, 16); lbl.Position = UDim2.new(0, 10, 0, 2); lbl.BackgroundTransparency = 1; lbl.Text = txt .. ": " .. defV; lbl.TextColor3 = Color3.fromRGB(0, 210, 255); lbl.Font = Enum.Font.GothamBold; lbl.TextSize = 11; lbl.TextXAlignment = Enum.TextXAlignment.Left
-    local bar = Instance.new("TextButton", box); bar.Size = UDim2.new(1, -20, 0, 10); bar.Position = UDim2.new(0, 10, 0, 22); bar.BackgroundColor3 = Color3.fromRGB(32, 38, 50); bar.Text = ""; Instance.new("UICorner", bar).CornerRadius = UDim.new(1, 0)
-    local fill = Instance.new("Frame", bar); fill.Size = UDim2.new((defV - minV) / (maxV - minV), 0, 1, 0); fill.BackgroundColor3 = Color3.fromRGB(0, 210, 255); Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
+    local bar = Instance.new("TextButton", box); bar.Size = UDim2.new(1, -20, 0, 10); bar.Position = UDim2.new(0, 10, 0, 22); bar.BackgroundColor3 = Color3.fromRGB(32, 38, 50); bar.BorderSizePixel = 0; bar.Text = ""; Instance.new("UICorner", bar).CornerRadius = UDim.new(1, 0)
+    local fill = Instance.new("Frame", bar); fill.Size = UDim2.new((defV - minV) / (maxV - minV), 0, 1, 0); fill.BackgroundColor3 = Color3.fromRGB(0, 210, 255); fill.BorderSizePixel = 0; Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
     local drag = false
-    local function upd(x)
-        local r = math.clamp((x - bar.AbsolutePosition.X) / bar.AbsoluteSize.X, 0, 1)
-        Val[k] = math.floor(minV + (maxV - minV) * r); fill.Size = UDim2.new(r, 0, 1, 0); lbl.Text = txt .. ": " .. Val[k]
+    local function upd(pos)
+        local rel = math.clamp((pos.X - bar.AbsolutePosition.X) / bar.AbsoluteSize.X, 0, 1)
+        Val[k] = math.floor(minV + (maxV - minV) * rel); fill.Size = UDim2.new(rel, 0, 1, 0); lbl.Text = txt .. ": " .. Val[k]
     end
-    bar.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then drag = true; upd(i.Position.X) end end)
-    U.InputChanged:Connect(function(i) if drag and (i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseMovement) then upd(i.Position.X) end end)
+    bar.InputBegan:Connect(function(i) if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then drag = true; upd(i.Position) end end)
+    U.InputChanged:Connect(function(i) if drag and (i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseMovement) then upd(i.Position) end end)
     U.InputEnded:Connect(function(i) if i.UserInputType == Enum.UserInputType.Touch or i.UserInputType == Enum.UserInputType.MouseButton1 then drag = false end end)
 end
 
-Sw(T1, 10, "Spd", "Speed Boost"); Sld(T1, 46, "Spd", "WalkSpeed", 16, 23, 21)
-Sw(T1, 90, "Fly", "Fly"); Sld(T1, 126, "Fly", "Fly Speed", 10, 23, 22)
+Sw(T1, 10, "Spd", "Speed Boost + FOV"); Sld(T1, 46, "Spd", "WalkSpeed", 16, 20, 20)
+Sw(T1, 90, "Fly", "Fly"); Sld(T1, 126, "Fly", "Fly Speed", 10, 20, 20)
 Sw(T1, 170, "Noc", "Noclip")
 Sw(T2, 10, "Ent", "Entity ESP"); Sw(T2, 48, "Item", "Door, Frame & Key ESP"); Sw(T2, 86, "Gold", "Gold & Chest ESP")
 Sw(T3, 10, "Brt", "Fullbright")
-Pill.MouseButton1Click:Connect(function() M.Visible = not M.Visible end)
-local P = game:GetService("Players").LocalPlayer
-local L = game:GetService("Lighting")
-local R = game:GetService("RunService")
-local S = game:GetService("CoreGui"):WaitForChild("Shin")
-
 local bv, bg
 R.Heartbeat:Connect(function()
     if not S.Parent then return end
     if On.Brt then L.Brightness = 2; L.ClockTime = 14; L.FogEnd = 1e5; L.GlobalShadows = false end
-    local c = P.Character
-    local h = c and c:FindFirstChildOfClass("Humanoid")
-    local r = c and c:FindFirstChild("HumanoidRootPart")
-    if h then h.WalkSpeed = On.Spd and Val.Spd or 16 end
-    if c and On.Noc then
-        for _, p in ipairs(c:GetDescendants()) do if p:IsA("BasePart") then p.CanCollide = false end end
+    local c = P.Character; local h = c and c:FindFirstChildOfClass("Humanoid"); local r = c and c:FindFirstChild("HumanoidRootPart"); local cam = workspace.CurrentCamera
+    if h then
+        local st = h:GetState(); local busy = (st == Enum.HumanoidStateType.Climbing or st == Enum.HumanoidStateType.Seated or h.HipHeight < 1.5)
+        if On.Spd and not busy then h.WalkSpeed = math.clamp(Val.Spd, 16, 20); if cam then cam.FieldOfView = 105 end
+        else h.WalkSpeed = 16; if cam and not On.Spd then cam.FieldOfView = 70 end end
     end
+    if c and On.Noc then for _, p in ipairs(c:GetDescendants()) do if p:IsA("BasePart") then p.CanCollide = false end end end
     if r and h and On.Fly then
         h.PlatformStand = true
-        if not bv then
-            bv = Instance.new("BodyVelocity", r); bv.MaxForce = Vector3.new(9e9, 9e9, 9e9)
-            bg = Instance.new("BodyGyro", r); bg.MaxTorque = Vector3.new(9e9, 9e9, 9e9); bg.P = 9e4
-        end
-        local cam = workspace.CurrentCamera; bg.CFrame = cam.CFrame
-        if h.MoveDirection.Magnitude > 0 then
+        if not bv then bv = Instance.new("BodyVelocity", r); bv.MaxForce = Vector3.new(9e9, 9e9, 9e9); bg = Instance.new("BodyGyro", r); bg.MaxTorque = Vector3.new(9e9, 9e9, 9e9); bg.P = 9e4 end
+        if cam then bg.CFrame = cam.CFrame end
+        if h.MoveDirection.Magnitude > 0 and cam then
             local f = h.MoveDirection:Dot(Vector3.new(cam.CFrame.LookVector.X, 0, cam.CFrame.LookVector.Z).Unit)
             local s = h.MoveDirection:Dot(Vector3.new(cam.CFrame.RightVector.X, 0, cam.CFrame.RightVector.Z).Unit)
             local d = (cam.CFrame.LookVector * f) + (cam.CFrame.RightVector * s)
-            bv.Velocity = d.Magnitude > 0 and (d.Unit * Val.Fly) or Vector3.zero
+            bv.Velocity = d.Magnitude > 0 and (d.Unit * math.clamp(Val.Fly, 10, 20)) or Vector3.zero
         else bv.Velocity = Vector3.zero end
-    elseif bv then
-        bv:Destroy(); bv = nil; if bg then bg:Destroy(); bg = nil end
-        if h then h.PlatformStand = false end
-    end
+    elseif bv then bv:Destroy(); bv = nil; if bg then bg:Destroy(); bg = nil end; if h then h.PlatformStand = false end end
 end)
-local S = game:GetService("CoreGui"):WaitForChild("Shin")
-local Ents = { RushMoving = 1, AmbushMoving = 1, Eyes = 1, FigureRagdoll = 1, SeekMoving = 1, A60 = 1, A120 = 1 }
 
+local Ents = { RushMoving = 1, AmbushMoving = 1, Eyes = 1, FigureRagdoll = 1, SeekMoving = 1, A60 = 1, A120 = 1 }
 local function Hl(obj, col, txt)
     if not obj or not obj.Parent then return end
-    if not obj:FindFirstChild("ShinHL") then
-        local h = Instance.new("Highlight", obj); h.Name = "ShinHL"; h.Adornee = obj; h.FillColor = col; h.OutlineColor = Color3.new(1, 1, 1); h.FillTransparency = 0.55
-    end
+    if not obj:FindFirstChild("ShinHL") then local h = Instance.new("Highlight", obj); h.Name = "ShinHL"; h.Adornee = obj; h.FillColor = col; h.OutlineColor = Color3.new(1, 1, 1); h.FillTransparency = 0.55 end
     if txt and not obj:FindFirstChild("ShinBB") then
         local bb = Instance.new("BillboardGui", obj); bb.Name = "ShinBB"; bb.Adornee = obj; bb.Size = UDim2.new(0, 120, 0, 24); bb.AlwaysOnTop = true
         local tx = Instance.new("TextLabel", bb); tx.Size = UDim2.new(1, 0, 1, 0); tx.BackgroundTransparency = 1; tx.Text = txt; tx.TextColor3 = col; tx.TextStrokeTransparency = 0; tx.Font = Enum.Font.GothamBold; tx.TextSize = 12
@@ -154,29 +151,18 @@ end
 task.spawn(function()
     while task.wait(0.7) do
         if not S.Parent then break end
-        if On.Ent then
-            for _, c in ipairs(workspace:GetChildren()) do if Ents[c.Name] then Hl(c, Color3.fromRGB(255, 60, 60), c.Name) end end
-        end
+        if On.Ent then for _, c in ipairs(workspace:GetChildren()) do if Ents[c.Name] then Hl(c, Color3.fromRGB(255, 60, 60), c.Name) end end end
         local rooms = workspace:FindFirstChild("CurrentRooms")
         if rooms then
             for _, rm in ipairs(rooms:GetChildren()) do
-                if On.Item and rm:FindFirstChild("Door") then
-                    local n = tonumber(rm.Name)
-                    Hl(rm.Door, Color3.fromRGB(0, 255, 140), n and string.format("Door %04d", n + 1) or ("Door " .. rm.Name))
-                end
+                if On.Item and rm:FindFirstChild("Door") then local n = tonumber(rm.Name); Hl(rm.Door, Color3.fromRGB(0, 255, 140), n and string.format("Door %04d", n + 1) or ("Door " .. rm.Name)) end
                 for _, v in ipairs(rm:GetDescendants()) do
-                    if On.Item and (v.Name == "KeyObtain" or v.Name == "LeverForGate") then
-                        Hl(v, Color3.fromRGB(0, 210, 255), v.Name == "KeyObtain" and "Key" or "Lever")
-                    elseif On.Gold and (v.Name == "GoldPile" or v.Name == "ChestBox" or v.Name == "ChestBoxLocked") then
-                        Hl(v, Color3.fromRGB(255, 215, 50), v.Name == "GoldPile" and "Gold" or "Chest")
-                    end
+                    if On.Item and (v.Name == "KeyObtain" or v.Name == "LeverForGate") then Hl(v, Color3.fromRGB(0, 210, 255), v.Name == "KeyObtain" and "Key" or "Lever")
+                    elseif On.Gold and (v.Name == "GoldPile" or v.Name == "ChestBox" or v.Name == "ChestBoxLocked") then Hl(v, Color3.fromRGB(255, 215, 50), v.Name == "GoldPile" and "Gold" or "Chest") end
                 end
             end
         end
     end
 end)
-local repo = "https://githubusercontent.com"
-loadstring(game:HttpGet(repo .. "loader.lua"))()
-loadstring(game:HttpGet(repo .. "ui.lua"))()
-loadstring(game:HttpGet(repo .. "movement.lua"))()
-loadstring(game:HttpGet(repo .. "esp.lua"))()
+
+Pill.MouseButton1Click:Connect(function() M.Visible = not M.Visible end)
