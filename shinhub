@@ -1,460 +1,323 @@
 local Players = game:GetService("Players")
-local TweenService = game:GetService("TweenService")
-local UserInputService = game:GetService("UserInputService")
-
+local UIS = game:GetService("UserInputService")
 local player = Players.LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
 
--- State Variables
-local menuLocked = false
-local activeTabName = "Commands"
-local baseColor = Color3.fromRGB(16, 16, 18)
+local gui = Instance.new("ScreenGui")
+gui.Name = "ShinhubAdminPanel"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
 
--- Create ScreenGui
-local screenGui = Instance.new("ScreenGui")
-screenGui.Name = "ShinhubAdminPanel"
-screenGui.ResetOnSpawn = false
-screenGui.Parent = playerGui
+local locked = false
+local activeTab = "Commands"
+local themeColor = Color3.fromRGB(16, 16, 18)
 
--- Main Window Frame
-local mainFrame = Instance.new("Frame")
-mainFrame.Name = "MainFrame"
-mainFrame.Size = UDim2.new(0, 440, 0, 290)
-mainFrame.Position = UDim2.new(0.5, -220, 0.5, -145)
-mainFrame.BackgroundColor3 = baseColor
-mainFrame.BorderSizePixel = 0
-mainFrame.Active = true
-mainFrame.ClipsDescendants = true
-mainFrame.Parent = screenGui
+local function make(class, props, parent)
+	local obj = Instance.new(class)
+	for k, v in pairs(props) do
+		obj[k] = v
+	end
+	if parent then
+		obj.Parent = parent
+	end
+	return obj
+end
 
-local mainCorner = Instance.new("UICorner")
-mainCorner.CornerRadius = UDim.new(0, 10)
-mainCorner.Parent = mainFrame
+local main = make("Frame", {
+	Size = UDim2.new(0, 440, 0, 290),
+	Position = UDim2.new(0.5, -220, 0.5, -145),
+	BackgroundColor3 = themeColor,
+	BorderSizePixel = 0,
+	Active = true,
+	ClipsDescendants = true
+}, gui)
+make("UICorner", {CornerRadius = UDim.new(0, 10)}, main)
+local mainStroke = make("UIStroke", {Color = Color3.fromRGB(60, 60, 70), Thickness = 1.5}, main)
 
-local mainStroke = Instance.new("UIStroke")
-mainStroke.Color = Color3.fromRGB(60, 60, 70)
-mainStroke.Thickness = 1.5
-mainStroke.Parent = mainFrame
+local topBar = make("Frame", {
+	Size = UDim2.new(1, 0, 0, 40),
+	BackgroundColor3 = Color3.fromRGB(24, 24, 28),
+	BorderSizePixel = 0,
+	ZIndex = 2
+}, main)
 
--- Top Header Bar (Drag Handle)
-local topBar = Instance.new("Frame")
-topBar.Name = "TopBar"
-topBar.Size = UDim2.new(1, 0, 0, 40)
-topBar.BackgroundColor3 = Color3.fromRGB(24, 24, 28)
-topBar.BorderSizePixel = 0
-topBar.ZIndex = 2
-topBar.Parent = mainFrame
+local topLine = make("Frame", {
+	Size = UDim2.new(1, 0, 0, 1),
+	Position = UDim2.new(0, 0, 1, -1),
+	BackgroundColor3 = Color3.fromRGB(60, 60, 70),
+	BorderSizePixel = 0,
+	ZIndex = 2
+}, topBar)
 
-local topDivider = Instance.new("Frame")
-topDivider.Size = UDim2.new(1, 0, 0, 1)
-topDivider.Position = UDim2.new(0, 0, 1, -1)
-topDivider.BackgroundColor3 = Color3.fromRGB(60, 60, 70)
-topDivider.BorderSizePixel = 0
-topDivider.ZIndex = 2
-topDivider.Parent = topBar
+make("TextLabel", {
+	Size = UDim2.new(1, -50, 1, 0),
+	Position = UDim2.new(0, 15, 0, 0),
+	BackgroundTransparency = 1,
+	Text = "SHINHUB",
+	TextColor3 = Color3.new(1, 1, 1),
+	Font = Enum.Font.GothamBold,
+	TextSize = 15,
+	TextXAlignment = Enum.TextXAlignment.Left,
+	ZIndex = 2
+}, topBar)
 
--- Title Text ("SHINHUB")
-local titleLabel = Instance.new("TextLabel")
-titleLabel.Size = UDim2.new(1, -50, 1, 0)
-titleLabel.Position = UDim2.new(0, 15, 0, 0)
-titleLabel.BackgroundTransparency = 1
-titleLabel.Text = "SHINHUB"
-titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-titleLabel.Font = Enum.Font.GothamBold
-titleLabel.TextSize = 15
-titleLabel.TextXAlignment = Enum.TextXAlignment.Left
-titleLabel.ZIndex = 2
-titleLabel.Parent = topBar
+local closeBtn = make("TextButton", {
+	Size = UDim2.new(0, 28, 0, 28),
+	Position = UDim2.new(1, -34, 0.5, -14),
+	BackgroundColor3 = Color3.fromRGB(35, 35, 42),
+	Text = "X",
+	TextColor3 = Color3.new(1, 1, 1),
+	Font = Enum.Font.GothamBold,
+	TextSize = 13,
+	ZIndex = 2
+}, topBar)
+make("UICorner", {CornerRadius = UDim.new(0, 6)}, closeBtn)
 
--- Close Button ("X")
-local closeButton = Instance.new("TextButton")
-closeButton.Size = UDim2.new(0, 28, 0, 28)
-closeButton.Position = UDim2.new(1, -34, 0.5, -14)
-closeButton.BackgroundColor3 = Color3.fromRGB(35, 35, 42)
-closeButton.Text = "X"
-closeButton.TextColor3 = Color3.fromRGB(230, 230, 230)
-closeButton.Font = Enum.Font.GothamBold
-closeButton.TextSize = 13
-closeButton.AutoButtonColor = false
-closeButton.ZIndex = 2
-closeButton.Parent = topBar
+local side = make("Frame", {
+	Name = "SidePanel",
+	Size = UDim2.new(0, 56, 0, 250),
+	Position = UDim2.new(0, 0, 0, 40),
+	BackgroundColor3 = Color3.fromRGB(20, 20, 24),
+	BorderSizePixel = 0,
+	ZIndex = 2
+}, main)
 
-local closeCorner = Instance.new("UICorner")
-closeCorner.CornerRadius = UDim.new(0, 6)
-closeCorner.Parent = closeButton
+local sideLine = make("Frame", {
+	Size = UDim2.new(0, 1, 0, 250),
+	Position = UDim2.new(0, 56, 0, 40),
+	BackgroundColor3 = Color3.fromRGB(60, 60, 70),
+	BorderSizePixel = 0,
+	ZIndex = 3
+}, main)
 
--- Left Side Panel
-local sidePanel = Instance.new("Frame")
-sidePanel.Name = "SidePanel"
-sidePanel.Size = UDim2.new(0, 56, 1, -40)
-sidePanel.Position = UDim2.new(0, 0, 0, 40)
-sidePanel.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
-sidePanel.BorderSizePixel = 0
-sidePanel.Parent = mainFrame
-
--- Side Divider Line
-local sideDivider = Instance.new("Frame")
-sideDivider.Size = UDim2.new(0, 1, 1, -40)
-sideDivider.Position = UDim2.new(0, 56, 0, 40)
-sideDivider.BackgroundColor3 = Color3.fromRGB(60, 60, 70)
-sideDivider.BorderSizePixel = 0
-sideDivider.ZIndex = 2
-sideDivider.Parent = mainFrame
-
--- Zero-Gap Vertical Stack
-local sideLayout = Instance.new("UIListLayout")
-sideLayout.FillDirection = Enum.FillDirection.Vertical
-sideLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-sideLayout.VerticalAlignment = Enum.VerticalAlignment.Top
-sideLayout.Padding = UDim.new(0, 0)
-sideLayout.SortOrder = Enum.SortOrder.LayoutOrder
-sideLayout.Parent = sidePanel
-
--- Right Content Container
-local pageContainer = Instance.new("Frame")
-pageContainer.Name = "PageContainer"
-pageContainer.Size = UDim2.new(1, -57, 1, -40)
-pageContainer.Position = UDim2.new(0, 57, 0, 40)
-pageContainer.BackgroundTransparency = 1
-pageContainer.Parent = mainFrame
--- Tab Management Setup
+local container = make("Frame", {
+	Size = UDim2.new(1, -57, 0, 250),
+	Position = UDim2.new(0, 57, 0, 40),
+	BackgroundTransparency = 1
+}, main)
 local tabs = {}
-
-local function getThemeShades(col)
-	-- Generates matching darker/lighter shades directly from your chosen color
-	local topShade = col:Lerp(Color3.new(1, 1, 1), 0.08)
-	local sideShade = col:Lerp(Color3.new(1, 1, 1), 0.04)
-	local cardShade = col:Lerp(Color3.new(1, 1, 1), 0.12)
-	local selectedShade = col:Lerp(Color3.new(1, 1, 1), 0.18)
-	local strokeShade = col:Lerp(Color3.new(1, 1, 1), 0.25)
-	return topShade, sideShade, cardShade, selectedShade, strokeShade
-end
-
-local function createTabPage(name)
-	local page = Instance.new("ScrollingFrame")
-	page.Name = name .. "Page"
-	page.Size = UDim2.new(1, -20, 1, -20)
-	page.Position = UDim2.new(0, 10, 0, 10)
-	page.BackgroundTransparency = 1
-	page.BorderSizePixel = 0
-	page.ScrollBarThickness = 3
-	page.ScrollBarImageColor3 = Color3.fromRGB(180, 180, 190)
-	page.CanvasSize = UDim2.new(0, 0, 0, 0)
-	page.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	page.Visible = false
-	page.Parent = pageContainer
-
-	local layout = Instance.new("UIListLayout")
-	layout.Padding = UDim.new(0, 8)
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Parent = page
-
-	local header = Instance.new("TextLabel")
-	header.Size = UDim2.new(1, 0, 0, 22)
-	header.LayoutOrder = 0
-	header.BackgroundTransparency = 1
-	header.Text = string.upper(name)
-	header.TextColor3 = Color3.fromRGB(220, 220, 230)
-	header.Font = Enum.Font.GothamBold
-	header.TextSize = 12
-	header.TextXAlignment = Enum.TextXAlignment.Left
-	header.Parent = page
-
-	return page
-end
-
-local function switchTab(tabName)
-	activeTabName = tabName
-	local _, sideShade, _, selectedShade, _ = getThemeShades(baseColor)
-
-	for name, data in pairs(tabs) do
-		local isSelected = (name == tabName)
-		data.page.Visible = isSelected
-		data.indicator.Visible = isSelected
-		data.button.BackgroundColor3 = isSelected and selectedShade or sideShade
-		data.icon.ImageColor3 = isSelected and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(190, 190, 200)
+local function switchTab(name)
+	activeTab = name
+	local sideCol = themeColor:Lerp(Color3.new(1, 1, 1), 0.05)
+	local selCol = themeColor:Lerp(Color3.new(1, 1, 1), 0.18)
+	for n, t in pairs(tabs) do
+		local on = (n == name)
+		t.page.Visible = on
+		t.bar.Visible = on
+		t.btn.BackgroundColor3 = on and selCol or sideCol
+		t.icon.ImageColor3 = on and Color3.new(1, 1, 1) or Color3.fromRGB(185, 185, 195)
 	end
 end
 
--- Create Sidebar Tab Helper
-local function createSideButton(name, iconId, order)
-	local btn = Instance.new("ImageButton")
-	btn.Name = name .. "Tab"
-	btn.Size = UDim2.new(1, 0, 0.2, 0)
-	btn.LayoutOrder = order
-	btn.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
-	btn.BorderSizePixel = 0
-	btn.AutoButtonColor = false
-	btn.Parent = sidePanel
+local tabList = {
+	{"Commands", "rbxassetid://6034509993"},
+	{"Manage",   "rbxassetid://6034287594"},
+	{"Admin",    "rbxassetid://6031075938"},
+	{"Owner",    "rbxassetid://6034684930"},
+	{"Settings", "rbxassetid://6031280882"}
+}
 
-	local indicator = Instance.new("Frame")
-	indicator.Size = UDim2.new(0, 3, 0.6, 0)
-	indicator.Position = UDim2.new(0, 0, 0.2, 0)
-	indicator.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	indicator.BorderSizePixel = 0
-	indicator.Visible = false
-	indicator.Parent = btn
+for i, info in ipairs(tabList) do
+	local name, iconId = info[1], info[2]
+	local yPos = (i - 1) * 50
 
-	local icon = Instance.new("ImageLabel")
-	icon.Size = UDim2.new(0, 22, 0, 22)
-	icon.Position = UDim2.new(0.5, -11, 0.5, -11)
-	icon.BackgroundTransparency = 1
-	icon.Image = iconId
-	icon.ImageColor3 = Color3.fromRGB(190, 190, 200)
-	icon.Parent = btn
+	local btn = make("ImageButton", {
+		Name = name .. "Tab",
+		Size = UDim2.new(0, 56, 0, 50),
+		Position = UDim2.new(0, 0, 0, yPos),
+		BackgroundColor3 = Color3.fromRGB(20, 20, 24),
+		BorderSizePixel = 0,
+		AutoButtonColor = false,
+		ZIndex = 2
+	}, side)
 
-	local page = createTabPage(name)
-	tabs[name] = {button = btn, icon = icon, indicator = indicator, page = page}
+	local bar = make("Frame", {
+		Size = UDim2.new(0, 3, 0, 28),
+		Position = UDim2.new(0, 0, 0.5, -14),
+		BackgroundColor3 = Color3.new(1, 1, 1),
+		BorderSizePixel = 0,
+		Visible = false,
+		ZIndex = 3
+	}, btn)
 
+	local icon = make("ImageLabel", {
+		Size = UDim2.new(0, 22, 0, 22),
+		Position = UDim2.new(0.5, -11, 0.5, -11),
+		BackgroundTransparency = 1,
+		Image = iconId,
+		ZIndex = 3
+	}, btn)
+
+	local page = make("ScrollingFrame", {
+		Size = UDim2.new(1, -20, 1, -20),
+		Position = UDim2.new(0, 10, 0, 10),
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ScrollBarThickness = 3,
+		AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		CanvasSize = UDim2.new(0, 0, 0, 0),
+		Visible = false
+	}, container)
+
+	make("UIListLayout", {Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder}, page)
+	make("TextLabel", {
+		Size = UDim2.new(1, 0, 0, 20),
+		LayoutOrder = 0,
+		BackgroundTransparency = 1,
+		Text = string.upper(name),
+		TextColor3 = Color3.fromRGB(210, 210, 220),
+		Font = Enum.Font.GothamBold,
+		TextSize = 12,
+		TextXAlignment = Enum.TextXAlignment.Left
+	}, page)
+
+	tabs[name] = {btn = btn, bar = bar, icon = icon, page = page}
 	btn.MouseButton1Click:Connect(function()
 		switchTab(name)
 	end)
-
-	return page
 end
 
--- 5 Tabs Filling 100% of the Side Panel
-local commandsPage = createSideButton("Commands", "rbxassetid://6034509993", 1)
-local managePage   = createSideButton("Manage",   "rbxassetid://6034287594", 2)
-local adminPage    = createSideButton("Admin",    "rbxassetid://6031075938", 3)
-local ownerPage    = createSideButton("Owner",    "rbxassetid://6034684930", 4)
-local settingsPage = createSideButton("Settings", "rbxassetid://6031280882", 5)
+local settingsPage = tabs["Settings"].page
 
--- 1. Lock / Unlock Dragging Card (Inside Settings)
-local lockCard = Instance.new("Frame")
-lockCard.Size = UDim2.new(1, -6, 0, 42)
-lockCard.LayoutOrder = 1
-lockCard.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
-lockCard.BorderSizePixel = 0
-lockCard.Parent = settingsPage
+local lockCard = make("Frame", {
+	Size = UDim2.new(1, -6, 0, 42),
+	LayoutOrder = 1,
+	BackgroundColor3 = Color3.fromRGB(28, 28, 34),
+	BorderSizePixel = 0
+}, settingsPage)
+make("UICorner", {CornerRadius = UDim.new(0, 8)}, lockCard)
+local lockStroke = make("UIStroke", {Color = Color3.fromRGB(60, 60, 70), Thickness = 1}, lockCard)
 
-local lockCorner = Instance.new("UICorner")
-lockCorner.CornerRadius = UDim.new(0, 8)
-lockCorner.Parent = lockCard
+local lockLbl = make("TextLabel", {
+	Size = UDim2.new(1, -100, 1, 0),
+	Position = UDim2.new(0, 12, 0, 0),
+	BackgroundTransparency = 1,
+	Text = "Menu Position: Unlocked",
+	TextColor3 = Color3.new(1, 1, 1),
+	Font = Enum.Font.GothamMedium,
+	TextSize = 13,
+	TextXAlignment = Enum.TextXAlignment.Left
+}, lockCard)
 
-local lockStroke = Instance.new("UIStroke")
-lockStroke.Color = Color3.fromRGB(60, 60, 70)
-lockStroke.Thickness = 1
-lockStroke.Parent = lockCard
-
-local lockLabel = Instance.new("TextLabel")
-lockLabel.Size = UDim2.new(1, -100, 1, 0)
-lockLabel.Position = UDim2.new(0, 12, 0, 0)
-lockLabel.BackgroundTransparency = 1
-lockLabel.Text = "Menu Position: Unlocked"
-lockLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
-lockLabel.Font = Enum.Font.GothamMedium
-lockLabel.TextSize = 13
-lockLabel.TextXAlignment = Enum.TextXAlignment.Left
-lockLabel.Parent = lockCard
-
-local lockBtn = Instance.new("TextButton")
-lockBtn.Size = UDim2.new(0, 76, 0, 26)
-lockBtn.Position = UDim2.new(1, -86, 0.5, -13)
-lockBtn.BackgroundColor3 = Color3.fromRGB(40, 160, 95)
-lockBtn.Text = "Lock"
-lockBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
-lockBtn.Font = Enum.Font.GothamBold
-lockBtn.TextSize = 12
-lockBtn.AutoButtonColor = false
-lockBtn.Parent = lockCard
-
-local lockBtnCorner = Instance.new("UICorner")
-lockBtnCorner.CornerRadius = UDim.new(0, 6)
-lockBtnCorner.Parent = lockBtn
+local lockBtn = make("TextButton", {
+	Size = UDim2.new(0, 76, 0, 26),
+	Position = UDim2.new(1, -86, 0.5, -13),
+	BackgroundColor3 = Color3.fromRGB(40, 160, 95),
+	Text = "Lock",
+	TextColor3 = Color3.new(1, 1, 1),
+	Font = Enum.Font.GothamBold,
+	TextSize = 12
+}, lockCard)
+make("UICorner", {CornerRadius = UDim.new(0, 6)}, lockBtn)
 
 lockBtn.MouseButton1Click:Connect(function()
-	menuLocked = not menuLocked
-	if menuLocked then
-		lockLabel.Text = "Menu Position: Locked"
-		lockBtn.Text = "Unlock"
-		lockBtn.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
-	else
-		lockLabel.Text = "Menu Position: Unlocked"
-		lockBtn.Text = "Lock"
-		lockBtn.BackgroundColor3 = Color3.fromRGB(40, 160, 95)
-	end
+	locked = not locked
+	lockLbl.Text = locked and "Menu Position: Locked" or "Menu Position: Unlocked"
+	lockBtn.Text = locked and "Unlock" or "Lock"
+	lockBtn.BackgroundColor3 = locked and Color3.fromRGB(200, 60, 60) or Color3.fromRGB(40, 160, 95)
 end)
--- 2. Choose Menu Color Card (Inside Settings)
-local colorCard = Instance.new("Frame")
-colorCard.Size = UDim2.new(1, -6, 0, 148)
-colorCard.LayoutOrder = 2
-colorCard.BackgroundColor3 = Color3.fromRGB(28, 28, 34)
-colorCard.BorderSizePixel = 0
-colorCard.Parent = settingsPage
+local colorCard = make("Frame", {
+	Size = UDim2.new(1, -6, 0, 148),
+	LayoutOrder = 2,
+	BackgroundColor3 = Color3.fromRGB(28, 28, 34),
+	BorderSizePixel = 0
+}, settingsPage)
+make("UICorner", {CornerRadius = UDim.new(0, 8)}, colorCard)
+local colorStroke = make("UIStroke", {Color = Color3.fromRGB(60, 60, 70), Thickness = 1}, colorCard)
 
-local colorCorner = Instance.new("UICorner")
-colorCorner.CornerRadius = UDim.new(0, 8)
-colorCorner.Parent = colorCard
+make("TextLabel", {
+	Size = UDim2.new(1, -60, 0, 26),
+	Position = UDim2.new(0, 12, 0, 6),
+	BackgroundTransparency = 1,
+	Text = "Choose Menu Color",
+	TextColor3 = Color3.new(1, 1, 1),
+	Font = Enum.Font.GothamMedium,
+	TextSize = 13,
+	TextXAlignment = Enum.TextXAlignment.Left
+}, colorCard)
 
-local colorStroke = Instance.new("UIStroke")
-colorStroke.Color = Color3.fromRGB(60, 60, 70)
-colorStroke.Thickness = 1
-colorStroke.Parent = colorCard
+local preview = make("Frame", {
+	Size = UDim2.new(0, 22, 0, 22),
+	Position = UDim2.new(1, -34, 0, 8),
+	BackgroundColor3 = themeColor
+}, colorCard)
+make("UICorner", {CornerRadius = UDim.new(0, 5)}, preview)
 
-local colorTitle = Instance.new("TextLabel")
-colorTitle.Size = UDim2.new(1, -60, 0, 26)
-colorTitle.Position = UDim2.new(0, 12, 0, 6)
-colorTitle.BackgroundTransparency = 1
-colorTitle.Text = "Choose Menu Color"
-colorTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
-colorTitle.Font = Enum.Font.GothamMedium
-colorTitle.TextSize = 13
-colorTitle.TextXAlignment = Enum.TextXAlignment.Left
-colorTitle.Parent = colorCard
+local function applyTheme(col)
+	themeColor = col
+	local topCol = col:Lerp(Color3.new(1, 1, 1), 0.08)
+	local sideCol = col:Lerp(Color3.new(1, 1, 1), 0.05)
+	local cardCol = col:Lerp(Color3.new(1, 1, 1), 0.13)
+	local strokeCol = col:Lerp(Color3.new(1, 1, 1), 0.28)
 
-local colorPreview = Instance.new("Frame")
-colorPreview.Size = UDim2.new(0, 22, 0, 22)
-colorPreview.Position = UDim2.new(1, -34, 0, 8)
-colorPreview.BackgroundColor3 = baseColor
-colorPreview.BorderSizePixel = 0
-colorPreview.Parent = colorCard
-
-local previewCorner = Instance.new("UICorner")
-previewCorner.CornerRadius = UDim.new(0, 5)
-previewCorner.Parent = colorPreview
-
-local previewStroke = Instance.new("UIStroke")
-previewStroke.Color = Color3.fromRGB(255, 255, 255)
-previewStroke.Thickness = 1
-previewStroke.Parent = colorPreview
-
--- Colors EVERYTHING in the UI to Match Your Picked Color
-local function applyFullTheme(chosenColor)
-	baseColor = chosenColor
-	local topShade, sideShade, cardShade, selectedShade, strokeShade = getThemeShades(chosenColor)
-
-	mainFrame.BackgroundColor3 = chosenColor
-	mainStroke.Color = strokeShade
-	topBar.BackgroundColor3 = topShade
-	topDivider.BackgroundColor3 = strokeShade
-	closeButton.BackgroundColor3 = cardShade
-	sidePanel.BackgroundColor3 = sideShade
-	sideDivider.BackgroundColor3 = strokeShade
-
-	-- Colors Both Settings Cards (Lock Box + Color Box)
-	lockCard.BackgroundColor3 = cardShade
-	lockStroke.Color = strokeShade
-	colorCard.BackgroundColor3 = cardShade
-	colorStroke.Color = strokeShade
-	colorPreview.BackgroundColor3 = chosenColor
-
-	-- Colors All Sidebar Tabs
-	for name, data in pairs(tabs) do
-		data.button.BackgroundColor3 = (name == activeTabName) and selectedShade or sideShade
-	end
+	main.BackgroundColor3 = col
+	mainStroke.Color = strokeCol
+	topBar.BackgroundColor3 = topCol
+	topLine.BackgroundColor3 = strokeCol
+	side.BackgroundColor3 = sideCol
+	sideLine.BackgroundColor3 = strokeCol
+	closeBtn.BackgroundColor3 = cardCol
+	lockCard.BackgroundColor3 = cardCol
+	lockStroke.Color = strokeCol
+	colorCard.BackgroundColor3 = cardCol
+	colorStroke.Color = strokeCol
+	preview.BackgroundColor3 = col
+	switchTab(activeTab)
 end
 
--- Grid of 21 Clickable Colors
-local gridFrame = Instance.new("Frame")
-gridFrame.Size = UDim2.new(1, -24, 0, 105)
-gridFrame.Position = UDim2.new(0, 12, 0, 36)
-gridFrame.BackgroundTransparency = 1
-gridFrame.Parent = colorCard
+local grid = make("Frame", {
+	Size = UDim2.new(1, -24, 0, 105),
+	Position = UDim2.new(0, 12, 0, 36),
+	BackgroundTransparency = 1
+}, colorCard)
+make("UIGridLayout", {CellSize = UDim2.new(0, 38, 0, 28), CellPadding = UDim2.new(0, 8, 0, 8)}, grid)
 
-local gridLayout = Instance.new("UIGridLayout")
-gridLayout.CellSize = UDim2.new(0, 38, 0, 28)
-gridLayout.CellPadding = UDim2.new(0, 8, 0, 8)
-gridLayout.SortOrder = Enum.SortOrder.LayoutOrder
-gridLayout.Parent = gridFrame
-
-local colorChoices = {
-	Color3.fromRGB(16, 16, 18),   -- Sleek Black (Default)
-	Color3.fromRGB(45, 45, 55),   -- Charcoal Gray
-	Color3.fromRGB(150, 25, 30),  -- Red
-	Color3.fromRGB(185, 65, 20),  -- Orange
-	Color3.fromRGB(175, 130, 20), -- Gold
-	Color3.fromRGB(25, 135, 65),  -- Green
-	Color3.fromRGB(20, 130, 125), -- Teal
-	Color3.fromRGB(25, 80, 175),  -- Blue
-	Color3.fromRGB(30, 40, 135),  -- Royal Blue
-	Color3.fromRGB(100, 35, 165), -- Purple
-	Color3.fromRGB(160, 35, 125), -- Magenta
-	Color3.fromRGB(180, 55, 100), -- Pink
-	Color3.fromRGB(95, 20, 25),   -- Dark Crimson
-	Color3.fromRGB(105, 60, 30),  -- Bronze
-	Color3.fromRGB(20, 75, 45),   -- Forest Green
-	Color3.fromRGB(20, 55, 95),   -- Ocean Blue
-	Color3.fromRGB(60, 25, 95),   -- Deep Violet
-	Color3.fromRGB(210, 40, 40),  -- Bright Red
-	Color3.fromRGB(35, 175, 95),  -- Bright Green
-	Color3.fromRGB(35, 135, 225), -- Sky Blue
-	Color3.fromRGB(145, 60, 225), -- Neon Purple
+local colors = {
+	Color3.fromRGB(16, 16, 18), Color3.fromRGB(45, 45, 55), Color3.fromRGB(150, 25, 30),
+	Color3.fromRGB(185, 65, 20), Color3.fromRGB(175, 130, 20), Color3.fromRGB(25, 135, 65),
+	Color3.fromRGB(20, 130, 125), Color3.fromRGB(25, 80, 175), Color3.fromRGB(30, 40, 135),
+	Color3.fromRGB(100, 35, 165), Color3.fromRGB(160, 35, 125), Color3.fromRGB(180, 55, 100),
+	Color3.fromRGB(95, 20, 25), Color3.fromRGB(105, 60, 30), Color3.fromRGB(20, 75, 45),
+	Color3.fromRGB(20, 55, 95), Color3.fromRGB(60, 25, 95), Color3.fromRGB(210, 40, 40),
+	Color3.fromRGB(35, 175, 95), Color3.fromRGB(35, 135, 225), Color3.fromRGB(145, 60, 225)
 }
 
-for _, chosenColor in ipairs(colorChoices) do
-	local swatch = Instance.new("TextButton")
-	swatch.BackgroundColor3 = chosenColor
-	swatch.Text = ""
-	swatch.AutoButtonColor = false
-	swatch.Parent = gridFrame
-
-	local sCorner = Instance.new("UICorner")
-	sCorner.CornerRadius = UDim.new(0, 6)
-	sCorner.Parent = swatch
-
-	local sStroke = Instance.new("UIStroke")
-	sStroke.Color = Color3.fromRGB(200, 200, 210)
-	sStroke.Thickness = 1
-	sStroke.Parent = swatch
-
-	swatch.MouseButton1Click:Connect(function()
-		applyFullTheme(chosenColor)
+for _, c in ipairs(colors) do
+	local sw = make("TextButton", {BackgroundColor3 = c, Text = "", AutoButtonColor = false}, grid)
+	make("UICorner", {CornerRadius = UDim.new(0, 6)}, sw)
+	make("UIStroke", {Color = Color3.fromRGB(200, 200, 210), Thickness = 1}, sw)
+	sw.MouseButton1Click:Connect(function()
+		applyTheme(c)
 	end)
 end
 
--- Initialize Theme & Default Tab
-applyFullTheme(baseColor)
+applyTheme(themeColor)
 switchTab("Commands")
 
--- Smooth Dragging Logic (Respects Lock Toggle)
-local dragging = false
-local dragInput, dragStart, startPos
-
-topBar.InputBegan:Connect(function(input)
-	if menuLocked then return end
-	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-		dragging = true
-		dragStart = input.Position
-		startPos = mainFrame.Position
-
-		input.Changed:Connect(function()
-			if input.UserInputState == Enum.UserInputState.End then
+local dragging, dragStart, startPos
+topBar.InputBegan:Connect(function(i)
+	if not locked and (i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch) then
+		dragging, dragStart, startPos = true, i.Position, main.Position
+		i.Changed:Connect(function()
+			if i.UserInputState == Enum.UserInputState.End then
 				dragging = false
 			end
 		end)
 	end
 end)
 
-topBar.InputChanged:Connect(function(input)
-	if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
-		dragInput = input
+UIS.InputChanged:Connect(function(i)
+	if not locked and dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
+		local d = i.Position - dragStart
+		main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
 	end
 end)
 
-UserInputService.InputChanged:Connect(function(input)
-	if menuLocked then
-		dragging = false
-		return
-	end
-	if input == dragInput and dragging then
-		local delta = input.Position - dragStart
-		mainFrame.Position = UDim2.new(
-			startPos.X.Scale,
-			startPos.X.Offset + delta.X,
-			startPos.Y.Scale,
-			startPos.Y.Offset + delta.Y
-		)
-	end
+closeBtn.MouseButton1Click:Connect(function()
+	main.Visible = false
 end)
 
--- Close / Toggle Controls
-closeButton.MouseButton1Click:Connect(function()
-	mainFrame.Visible = false
-end)
-
-UserInputService.InputBegan:Connect(function(input, gameProcessed)
-	if not gameProcessed and input.KeyCode == Enum.KeyCode.RightShift then
-		mainFrame.Visible = not mainFrame.Visible
+UIS.InputBegan:Connect(function(i, gp)
+	if not gp and i.KeyCode == Enum.KeyCode.RightShift then
+		main.Visible = not main.Visible
 	end
 end)
