@@ -108,12 +108,14 @@ local function switchTab(name)
 	end
 end
 
+
 local tabList = {
-	{"Commands", "rbxassetid://6034509993"},
-	{"Manage",   "rbxassetid://6034287594"},
-	{"Admin",    "rbxassetid://6031075938"},
-	{"Owner",    "rbxassetid://6034684930"},
-	{"Settings", "rbxassetid://6031280882"}
+    {"Commands", "rbxassetid://6034509993"},
+    {"Manage", "rbxassetid://6034287594"},
+    {"Admin", "rbxassetid://6031075938"},
+    {"Owner", "rbxassetid://6034684930"},
+    {"Exploits", "rbxassetid://6031280882"},
+    {"Settings", "rbxassetid://6031280882"}
 }
 
 for i, info in ipairs(tabList) do
@@ -321,3 +323,151 @@ UIS.InputBegan:Connect(function(i, gp)
 		main.Visible = not main.Visible
 	end
 end)
+
+local gameId = game.GameId
+local placeId = game.PlaceId
+
+local supportedGames = {
+    -- Game modules
+}
+
+local currentGame = supportedGames[placeId]
+
+if currentGame then
+    print("SHINHUB: " .. currentGame.Name)
+else
+    print("SHINHUB: Unsupported game")
+end
+
+-- SHINHUB EXPLOITS TAB
+local exploitsPage = tabs["Exploits"].page
+
+local farmStates = {
+    Serve = false,
+    Trash = false,
+    Check = false,
+    All = false
+}
+
+local function createFarmToggle(name, description, order)
+    local card = make("Frame", {
+        Size = UDim2.new(1, -6, 0, 52),
+        LayoutOrder = order,
+        BackgroundColor3 = Color3.fromRGB(28, 28, 34),
+        BorderSizePixel = 0
+    }, exploitsPage)
+
+    make("UICorner", {
+        CornerRadius = UDim.new(0, 8)
+    }, card)
+
+    make("TextLabel", {
+        Size = UDim2.new(1, -100, 0, 22),
+        Position = UDim2.new(0, 12, 0, 5),
+        BackgroundTransparency = 1,
+        Text = name,
+        TextColor3 = Color3.new(1,1,1),
+        Font = Enum.Font.GothamBold,
+        TextSize = 12,
+        TextXAlignment = Enum.TextXAlignment.Left
+    }, card)
+
+    make("TextLabel", {
+        Size = UDim2.new(1, -100, 0, 17),
+        Position = UDim2.new(0, 12, 0, 27),
+        BackgroundTransparency = 1,
+        Text = description,
+        TextColor3 = Color3.fromRGB(165,165,175),
+        Font = Enum.Font.Gotham,
+        TextSize = 10,
+        TextXAlignment = Enum.TextXAlignment.Left
+    }, card)
+
+    local button = make("TextButton", {
+        Size = UDim2.new(0, 68, 0, 27),
+        Position = UDim2.new(1, -80, 0.5, -13),
+        BackgroundColor3 = Color3.fromRGB(150,45,45),
+        Text = "OFF",
+        TextColor3 = Color3.new(1,1,1),
+        Font = Enum.Font.GothamBold,
+        TextSize = 11
+    }, card)
+
+    make("UICorner", {
+        CornerRadius = UDim.new(0, 6)
+    }, button)
+
+    button.MouseButton1Click:Connect(function()
+        farmStates[order] = not farmStates[order]
+
+        button.Text = farmStates[order] and "ON" or "OFF"
+        button.BackgroundColor3 = farmStates[order]
+            and Color3.fromRGB(40,160,95)
+            or Color3.fromRGB(150,45,45)
+    end)
+end
+
+createFarmToggle(
+    "Auto Serve",
+    "Passenger service",
+    "Serve"
+)
+
+createFarmToggle(
+    "Auto Trash",
+    "Trash collection",
+    "Trash"
+)
+
+createFarmToggle(
+    "Auto Check Passengers",
+    "Passenger checking",
+    "Check"
+)
+
+createFarmToggle(
+    "Auto Farm All",
+    "Enable all farming toggles",
+    "All"
+)
+
+local stopButton = make("TextButton", {
+    Size = UDim2.new(1, -6, 0, 38),
+    LayoutOrder = 5,
+    BackgroundColor3 = Color3.fromRGB(170,45,45),
+    Text = "STOP ALL",
+    TextColor3 = Color3.new(1,1,1),
+    Font = Enum.Font.GothamBold,
+    TextSize = 12
+}, exploitsPage)
+
+make("UICorner", {
+    CornerRadius = UDim.new(0, 7)
+}, stopButton)
+
+stopButton.MouseButton1Click:Connect(function()
+    for key in pairs(farmStates) do
+        farmStates[key] = false
+    end
+
+    for _, obj in ipairs(exploitsPage:GetDescendants()) do
+        if obj:IsA("TextButton") and obj.Text == "ON" then
+            obj.Text = "OFF"
+            obj.BackgroundColor3 = Color3.fromRGB(150,45,45)
+        end
+    end
+end)
+
+local placeId = game.PlaceId
+
+local supportedGames = {
+    -- Add authorized game modules here
+}
+
+local currentGame = supportedGames[placeId]
+
+if currentGame then
+    print("SHINHUB: " .. currentGame.Name)
+else
+    print("SHINHUB: Unsupported game")
+end
