@@ -1,473 +1,1024 @@
+-- SHINHUB V8.6 | BLACK LABEL
+-- FULL MENU + FIXED ENTITY ESP
+-- Roblox Studio LocalScript
+
 local Players = game:GetService("Players")
-local UIS = game:GetService("UserInputService")
-local player = Players.LocalPlayer
+local Lighting = game:GetService("Lighting")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local StarterGui = game:GetService("StarterGui")
+local RunService = game:GetService("RunService")
 
-local gui = Instance.new("ScreenGui")
-gui.Name = "ShinhubAdminPanel"
-gui.ResetOnSpawn = false
-gui.Parent = player:WaitForChild("PlayerGui")
+local Player = Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
+local Camera = workspace.CurrentCamera
 
-local locked = false
-local activeTab = "Commands"
-local themeColor = Color3.fromRGB(16, 16, 18)
+local old = PlayerGui:FindFirstChild("SHINHUB_V8")
+if old then old:Destroy() end
+
+local C = {
+    bg = Color3.fromRGB(13,16,21),
+    panel = Color3.fromRGB(20,24,31),
+    card = Color3.fromRGB(27,32,41),
+    card2 = Color3.fromRGB(33,39,49),
+    cyan = Color3.fromRGB(75,211,235),
+    white = Color3.fromRGB(237,243,249),
+    muted = Color3.fromRGB(133,146,161),
+    line = Color3.fromRGB(48,57,69),
+    green = Color3.fromRGB(91,220,157),
+    off = Color3.fromRGB(66,75,87),
+    black = Color3.fromRGB(0,0,0)
+}
 
 local function make(class, props, parent)
-	local obj = Instance.new(class)
-	for k, v in pairs(props) do
-		obj[k] = v
-	end
-	if parent then
-		obj.Parent = parent
-	end
-	return obj
+    local obj = Instance.new(class)
+    for k,v in pairs(props or {}) do obj[k] = v end
+    obj.Parent = parent
+    return obj
 end
+
+local function round(obj, radius)
+    make("UICorner", {CornerRadius = UDim.new(0,radius)}, obj)
+end
+
+local function outline(obj)
+    make("UIStroke", {Color=C.line, Thickness=1}, obj)
+end
+
+local function text(parent, value, size, color, font)
+    return make("TextLabel", {
+        BackgroundTransparency=1,
+        Text=value,
+        TextSize=size,
+        TextColor3=color,
+        Font=font or Enum.Font.Gotham,
+        TextXAlignment=Enum.TextXAlignment.Left,
+        TextYAlignment=Enum.TextYAlignment.Center
+    }, parent)
+end
+
+local gui = make("ScreenGui", {
+    Name="SHINHUB_V8",
+    ResetOnSpawn=false,
+    ZIndexBehavior=Enum.ZIndexBehavior.Sibling
+}, PlayerGui)
 
 local main = make("Frame", {
-	Size = UDim2.new(0, 440, 0, 290),
-	Position = UDim2.new(0.5, -220, 0.5, -145),
-	BackgroundColor3 = themeColor,
-	BorderSizePixel = 0,
-	Active = true,
-	ClipsDescendants = true
+    Size=UDim2.fromOffset(690,440),
+    Position=UDim2.new(.5,-345,.5,-220),
+    BackgroundColor3=C.bg,
+    BorderSizePixel=0
 }, gui)
-make("UICorner", {CornerRadius = UDim.new(0, 10)}, main)
-local mainStroke = make("UIStroke", {Color = Color3.fromRGB(60, 60, 70), Thickness = 1.5}, main)
+round(main,15)
+outline(main)
 
-local topBar = make("Frame", {
-	Size = UDim2.new(1, 0, 0, 40),
-	BackgroundColor3 = Color3.fromRGB(24, 24, 28),
-	BorderSizePixel = 0,
-	ZIndex = 2
+local header = make("Frame", {
+    Size=UDim2.new(1,0,0,66),
+    BackgroundColor3=C.panel,
+    BorderSizePixel=0
 }, main)
+round(header,15)
 
-local topLine = make("Frame", {
-	Size = UDim2.new(1, 0, 0, 1),
-	Position = UDim2.new(0, 0, 1, -1),
-	BackgroundColor3 = Color3.fromRGB(60, 60, 70),
-	BorderSizePixel = 0,
-	ZIndex = 2
-}, topBar)
+make("Frame", {
+    Position=UDim2.new(0,0,1,-14),
+    Size=UDim2.new(1,0,0,14),
+    BackgroundColor3=C.panel,
+    BorderSizePixel=0
+}, header)
+
+local logo = make("Frame", {
+    Position=UDim2.fromOffset(18,14),
+    Size=UDim2.fromOffset(38,38),
+    BackgroundColor3=C.cyan
+}, header)
+round(logo,10)
 
 make("TextLabel", {
-	Size = UDim2.new(1, -50, 1, 0),
-	Position = UDim2.new(0, 15, 0, 0),
-	BackgroundTransparency = 1,
-	Text = "SHINHUB",
-	TextColor3 = Color3.new(1, 1, 1),
-	Font = Enum.Font.GothamBold,
-	TextSize = 15,
-	TextXAlignment = Enum.TextXAlignment.Left,
-	ZIndex = 2
-}, topBar)
+    BackgroundTransparency=1,
+    Size=UDim2.fromScale(1,1),
+    Text="SH",
+    TextColor3=C.bg,
+    Font=Enum.Font.GothamBlack,
+    TextSize=17
+}, logo)
 
-local closeBtn = make("TextButton", {
-	Size = UDim2.new(0, 28, 0, 28),
-	Position = UDim2.new(1, -34, 0.5, -14),
-	BackgroundColor3 = Color3.fromRGB(35, 35, 42),
-	Text = "X",
-	TextColor3 = Color3.new(1, 1, 1),
-	Font = Enum.Font.GothamBold,
-	TextSize = 13,
-	ZIndex = 2
-}, topBar)
-make("UICorner", {CornerRadius = UDim.new(0, 6)}, closeBtn)
+local title = text(header,"SHINHUB",17,C.white,Enum.Font.GothamBlack)
+title.Position=UDim2.fromOffset(68,12)
+title.Size=UDim2.fromOffset(150,23)
 
-local side = make("Frame", {
-	Name = "SidePanel",
-	Size = UDim2.new(0, 56, 0, 250),
-	Position = UDim2.new(0, 0, 0, 40),
-	BackgroundColor3 = Color3.fromRGB(20, 20, 24),
-	BorderSizePixel = 0,
-	ZIndex = 2
+local subtitle = text(header,"BLACK LABEL / V8.6",9,C.muted,Enum.Font.GothamBold)
+subtitle.Position=UDim2.fromOffset(69,34)
+subtitle.Size=UDim2.fromOffset(180,17)
+
+local status = text(header,"● READY",10,C.green,Enum.Font.GothamBold)
+status.Position=UDim2.new(1,-115,0,18)
+status.Size=UDim2.fromOffset(85,25)
+
+local close = make("TextButton", {
+    Position=UDim2.new(1,-43,0,17),
+    Size=UDim2.fromOffset(27,27),
+    BackgroundColor3=C.card2,
+    Text="×",
+    TextColor3=C.white,
+    TextSize=20,
+    Font=Enum.Font.Gotham
+}, header)
+round(close,8)
+
+local sidebar = make("Frame", {
+    Position=UDim2.fromOffset(12,78),
+    Size=UDim2.new(0,155,1,-90),
+    BackgroundColor3=C.panel,
+    BorderSizePixel=0
+}, main)
+round(sidebar,12)
+
+local heading = text(sidebar,"WORKSPACE",9,C.muted,Enum.Font.GothamBold)
+heading.Position=UDim2.fromOffset(15,13)
+heading.Size=UDim2.new(1,-25,0,20)
+
+local content = make("Frame", {
+    Position=UDim2.fromOffset(179,78),
+    Size=UDim2.new(1,-191,1,-90),
+    BackgroundTransparency=1
 }, main)
 
-local sideLine = make("Frame", {
-	Size = UDim2.new(0, 1, 0, 250),
-	Position = UDim2.new(0, 56, 0, 40),
-	BackgroundColor3 = Color3.fromRGB(60, 60, 70),
-	BorderSizePixel = 0,
-	ZIndex = 3
-}, main)
+local pageTitle = text(content,"Overview",20,C.white,Enum.Font.GothamBold)
+pageTitle.Position=UDim2.fromOffset(4,3)
+pageTitle.Size=UDim2.new(1,-8,0,28)
 
-local container = make("Frame", {
-	Size = UDim2.new(1, -57, 0, 250),
-	Position = UDim2.new(0, 57, 0, 40),
-	BackgroundTransparency = 1
-}, main)
-local tabs = {}
-local function switchTab(name)
-	activeTab = name
-	local sideCol = themeColor:Lerp(Color3.new(1, 1, 1), 0.05)
-	local selCol = themeColor:Lerp(Color3.new(1, 1, 1), 0.18)
-	for n, t in pairs(tabs) do
-		local on = (n == name)
-		t.page.Visible = on
-		t.bar.Visible = on
-		t.btn.BackgroundColor3 = on and selCol or sideCol
-		t.icon.ImageColor3 = on and Color3.new(1, 1, 1) or Color3.fromRGB(185, 185, 195)
-	end
-end
+local pageDesc = text(content,"Your client-side control center.",11,C.muted)
+pageDesc.Position=UDim2.fromOffset(4,31)
+pageDesc.Size=UDim2.new(1,-8,0,20)
 
+local search = make("TextBox", {
+    Position=UDim2.fromOffset(4,62),
+    Size=UDim2.new(1,-8,0,34),
+    BackgroundColor3=C.panel,
+    BorderSizePixel=0,
+    PlaceholderText="Search features...",
+    PlaceholderColor3=C.muted,
+    Text="",
+    TextColor3=C.white,
+    TextSize=12,
+    Font=Enum.Font.Gotham,
+    ClearTextOnFocus=false
+}, content)
+round(search,8)
+outline(search)
 
-local tabList = {
-    {"Commands", "rbxassetid://6034509993"},
-    {"Manage", "rbxassetid://6034287594"},
-    {"Admin", "rbxassetid://6031075938"},
-    {"Owner", "rbxassetid://6034684930"},
-    {"Exploits", "rbxassetid://6031280882"},
-    {"Settings", "rbxassetid://6031280882"}
+local list = make("ScrollingFrame", {
+    Position=UDim2.fromOffset(4,107),
+    Size=UDim2.new(1,-8,1,-111),
+    BackgroundTransparency=1,
+    BorderSizePixel=0,
+    ScrollBarThickness=3,
+    ScrollBarImageColor3=C.cyan,
+    AutomaticCanvasSize=Enum.AutomaticSize.Y,
+    CanvasSize=UDim2.new()
+}, content)
+
+make("UIListLayout", {
+    Padding=UDim.new(0,9),
+    SortOrder=Enum.SortOrder.LayoutOrder
+}, list)
+
+make("UIPadding", {
+    PaddingTop=UDim.new(0,2),
+    PaddingBottom=UDim.new(0,8),
+    PaddingRight=UDim.new(0,5)
+}, list)
+
+-- LIGHTING
+
+local original = {
+    Brightness=Lighting.Brightness,
+    ClockTime=Lighting.ClockTime,
+    GlobalShadows=Lighting.GlobalShadows,
+    Ambient=Lighting.Ambient,
+    OutdoorAmbient=Lighting.OutdoorAmbient
 }
 
-for i, info in ipairs(tabList) do
-	local name, iconId = info[1], info[2]
-	local yPos = (i - 1) * 50
+local fullbright = false
+local selfGlow = false
+local glow
+local fov = 70
 
-	local btn = make("ImageButton", {
-		Name = name .. "Tab",
-		Size = UDim2.new(0, 56, 0, 50),
-		Position = UDim2.new(0, 0, 0, yPos),
-		BackgroundColor3 = Color3.fromRGB(20, 20, 24),
-		BorderSizePixel = 0,
-		AutoButtonColor = false,
-		ZIndex = 2
-	}, side)
-
-	local bar = make("Frame", {
-		Size = UDim2.new(0, 3, 0, 28),
-		Position = UDim2.new(0, 0, 0.5, -14),
-		BackgroundColor3 = Color3.new(1, 1, 1),
-		BorderSizePixel = 0,
-		Visible = false,
-		ZIndex = 3
-	}, btn)
-
-	local icon = make("ImageLabel", {
-		Size = UDim2.new(0, 22, 0, 22),
-		Position = UDim2.new(0.5, -11, 0.5, -11),
-		BackgroundTransparency = 1,
-		Image = iconId,
-		ZIndex = 3
-	}, btn)
-
-	local page = make("ScrollingFrame", {
-		Size = UDim2.new(1, -20, 1, -20),
-		Position = UDim2.new(0, 10, 0, 10),
-		BackgroundTransparency = 1,
-		BorderSizePixel = 0,
-		ScrollBarThickness = 3,
-		AutomaticCanvasSize = Enum.AutomaticSize.Y,
-		CanvasSize = UDim2.new(0, 0, 0, 0),
-		Visible = false
-	}, container)
-
-	make("UIListLayout", {Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder}, page)
-	make("TextLabel", {
-		Size = UDim2.new(1, 0, 0, 20),
-		LayoutOrder = 0,
-		BackgroundTransparency = 1,
-		Text = string.upper(name),
-		TextColor3 = Color3.fromRGB(210, 210, 220),
-		Font = Enum.Font.GothamBold,
-		TextSize = 12,
-		TextXAlignment = Enum.TextXAlignment.Left
-	}, page)
-
-	tabs[name] = {btn = btn, bar = bar, icon = icon, page = page}
-	btn.MouseButton1Click:Connect(function()
-		switchTab(name)
-	end)
+local function setFullbright(value)
+    fullbright=value
+    if value then
+        Lighting.Brightness=3
+        Lighting.ClockTime=14
+        Lighting.GlobalShadows=false
+        Lighting.Ambient=Color3.fromRGB(190,190,190)
+        Lighting.OutdoorAmbient=Color3.fromRGB(190,190,190)
+    else
+        for key,val in pairs(original) do
+            Lighting[key]=val
+        end
+    end
 end
 
-local settingsPage = tabs["Settings"].page
-
-local lockCard = make("Frame", {
-	Size = UDim2.new(1, -6, 0, 42),
-	LayoutOrder = 1,
-	BackgroundColor3 = Color3.fromRGB(28, 28, 34),
-	BorderSizePixel = 0
-}, settingsPage)
-make("UICorner", {CornerRadius = UDim.new(0, 8)}, lockCard)
-local lockStroke = make("UIStroke", {Color = Color3.fromRGB(60, 60, 70), Thickness = 1}, lockCard)
-
-local lockLbl = make("TextLabel", {
-	Size = UDim2.new(1, -100, 1, 0),
-	Position = UDim2.new(0, 12, 0, 0),
-	BackgroundTransparency = 1,
-	Text = "Menu Position: Unlocked",
-	TextColor3 = Color3.new(1, 1, 1),
-	Font = Enum.Font.GothamMedium,
-	TextSize = 13,
-	TextXAlignment = Enum.TextXAlignment.Left
-}, lockCard)
-
-local lockBtn = make("TextButton", {
-	Size = UDim2.new(0, 76, 0, 26),
-	Position = UDim2.new(1, -86, 0.5, -13),
-	BackgroundColor3 = Color3.fromRGB(40, 160, 95),
-	Text = "Lock",
-	TextColor3 = Color3.new(1, 1, 1),
-	Font = Enum.Font.GothamBold,
-	TextSize = 12
-}, lockCard)
-make("UICorner", {CornerRadius = UDim.new(0, 6)}, lockBtn)
-
-lockBtn.MouseButton1Click:Connect(function()
-	locked = not locked
-	lockLbl.Text = locked and "Menu Position: Locked" or "Menu Position: Unlocked"
-	lockBtn.Text = locked and "Unlock" or "Lock"
-	lockBtn.BackgroundColor3 = locked and Color3.fromRGB(200, 60, 60) or Color3.fromRGB(40, 160, 95)
-end)
-local colorCard = make("Frame", {
-	Size = UDim2.new(1, -6, 0, 148),
-	LayoutOrder = 2,
-	BackgroundColor3 = Color3.fromRGB(28, 28, 34),
-	BorderSizePixel = 0
-}, settingsPage)
-make("UICorner", {CornerRadius = UDim.new(0, 8)}, colorCard)
-local colorStroke = make("UIStroke", {Color = Color3.fromRGB(60, 60, 70), Thickness = 1}, colorCard)
-
-make("TextLabel", {
-	Size = UDim2.new(1, -60, 0, 26),
-	Position = UDim2.new(0, 12, 0, 6),
-	BackgroundTransparency = 1,
-	Text = "Choose Menu Color",
-	TextColor3 = Color3.new(1, 1, 1),
-	Font = Enum.Font.GothamMedium,
-	TextSize = 13,
-	TextXAlignment = Enum.TextXAlignment.Left
-}, colorCard)
-
-local preview = make("Frame", {
-	Size = UDim2.new(0, 22, 0, 22),
-	Position = UDim2.new(1, -34, 0, 8),
-	BackgroundColor3 = themeColor
-}, colorCard)
-make("UICorner", {CornerRadius = UDim.new(0, 5)}, preview)
-
-local function applyTheme(col)
-	themeColor = col
-	local topCol = col:Lerp(Color3.new(1, 1, 1), 0.08)
-	local sideCol = col:Lerp(Color3.new(1, 1, 1), 0.05)
-	local cardCol = col:Lerp(Color3.new(1, 1, 1), 0.13)
-	local strokeCol = col:Lerp(Color3.new(1, 1, 1), 0.28)
-
-	main.BackgroundColor3 = col
-	mainStroke.Color = strokeCol
-	topBar.BackgroundColor3 = topCol
-	topLine.BackgroundColor3 = strokeCol
-	side.BackgroundColor3 = sideCol
-	sideLine.BackgroundColor3 = strokeCol
-	closeBtn.BackgroundColor3 = cardCol
-	lockCard.BackgroundColor3 = cardCol
-	lockStroke.Color = strokeCol
-	colorCard.BackgroundColor3 = cardCol
-	colorStroke.Color = strokeCol
-	preview.BackgroundColor3 = col
-	switchTab(activeTab)
+local function setGlow(value)
+    selfGlow=value
+    if glow then glow:Destroy() glow=nil end
+    if value and Player.Character then
+        glow=Instance.new("Highlight")
+        glow.Name="SHINHUB_SelfGlow"
+        glow.FillColor=C.cyan
+        glow.OutlineColor=C.white
+        glow.FillTransparency=.55
+        glow.Adornee=Player.Character
+        glow.Parent=gui
+    end
 end
 
-local grid = make("Frame", {
-	Size = UDim2.new(1, -24, 0, 105),
-	Position = UDim2.new(0, 12, 0, 36),
-	BackgroundTransparency = 1
-}, colorCard)
-make("UIGridLayout", {CellSize = UDim2.new(0, 38, 0, 28), CellPadding = UDim2.new(0, 8, 0, 8)}, grid)
+local function setFov(value)
+    fov=math.clamp(value,40,120)
+    Camera=workspace.CurrentCamera
+    if Camera then Camera.FieldOfView=fov end
+end
 
-local colors = {
-	Color3.fromRGB(16, 16, 18), Color3.fromRGB(45, 45, 55), Color3.fromRGB(150, 25, 30),
-	Color3.fromRGB(185, 65, 20), Color3.fromRGB(175, 130, 20), Color3.fromRGB(25, 135, 65),
-	Color3.fromRGB(20, 130, 125), Color3.fromRGB(25, 80, 175), Color3.fromRGB(30, 40, 135),
-	Color3.fromRGB(100, 35, 165), Color3.fromRGB(160, 35, 125), Color3.fromRGB(180, 55, 100),
-	Color3.fromRGB(95, 20, 25), Color3.fromRGB(105, 60, 30), Color3.fromRGB(20, 75, 45),
-	Color3.fromRGB(20, 55, 95), Color3.fromRGB(60, 25, 95), Color3.fromRGB(210, 40, 40),
-	Color3.fromRGB(35, 175, 95), Color3.fromRGB(35, 135, 225), Color3.fromRGB(145, 60, 225)
+-- SPEED
+
+local speedEnabled=false
+local selectedSpeed=20
+local speedHumanoid
+local originalWalkSpeed=16
+
+local function bindSpeedHumanoid(character)
+    speedHumanoid=character and character:FindFirstChildOfClass("Humanoid")
+    if speedHumanoid and speedEnabled then
+        speedHumanoid.WalkSpeed=selectedSpeed
+    end
+end
+
+local function setSelectedSpeed(value)
+    selectedSpeed=math.clamp(math.floor(value),16,20)
+    if speedEnabled and speedHumanoid then
+        speedHumanoid.WalkSpeed=selectedSpeed
+    end
+end
+
+local function setSpeedEnabled(value)
+    speedEnabled=value
+    if not speedHumanoid then bindSpeedHumanoid(Player.Character) end
+    if not speedHumanoid then return end
+
+    if value then
+        originalWalkSpeed=speedHumanoid.WalkSpeed
+        speedHumanoid.WalkSpeed=selectedSpeed
+    else
+        speedHumanoid.WalkSpeed=originalWalkSpeed
+    end
+end
+
+-- ESP
+
+local espSettings = {
+    Entities={enabled=false,color=Color3.fromRGB(255,105,125)},
+    Keys={enabled=false,color=Color3.fromRGB(255,205,90)},
+    Items={enabled=false,color=Color3.fromRGB(105,190,255)},
+    Objectives={enabled=false,color=Color3.fromRGB(190,130,255)},
+    Loot={enabled=false,color=Color3.fromRGB(100,230,170)}
 }
 
-for _, c in ipairs(colors) do
-	local sw = make("TextButton", {BackgroundColor3 = c, Text = "", AutoButtonColor = false}, grid)
-	make("UICorner", {CornerRadius = UDim.new(0, 6)}, sw)
-	make("UIStroke", {Color = Color3.fromRGB(200, 200, 210), Thickness = 1}, sw)
-	sw.MouseButton1Click:Connect(function()
-		applyTheme(c)
-	end)
-end
-
-applyTheme(themeColor)
-switchTab("Commands")
-
-local dragging, dragStart, startPos
-topBar.InputBegan:Connect(function(i)
-	if not locked and (i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch) then
-		dragging, dragStart, startPos = true, i.Position, main.Position
-		i.Changed:Connect(function()
-			if i.UserInputState == Enum.UserInputState.End then
-				dragging = false
-			end
-		end)
-	end
-end)
-
-UIS.InputChanged:Connect(function(i)
-	if not locked and dragging and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
-		local d = i.Position - dragStart
-		main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
-	end
-end)
-
-closeBtn.MouseButton1Click:Connect(function()
-	main.Visible = false
-end)
-
-UIS.InputBegan:Connect(function(i, gp)
-	if not gp and i.KeyCode == Enum.KeyCode.RightShift then
-		main.Visible = not main.Visible
-	end
-end)
-
-local gameId = game.GameId
-local placeId = game.PlaceId
-
-local supportedGames = {
-    -- Game modules
+local entityNames = {
+    "rush","ambush","eyes","halt","dread",
+    "dupe","figure","sally","screech"
 }
 
-local currentGame = supportedGames[placeId]
+local keyNames = {"key","keycard"}
+local itemNames = {
+    "lighter","flashlight","vitamins","lockpick",
+    "crucifix","bandage","candle","shears","battery"
+}
+local objectiveNames = {"lever","switch","breaker","generator","button"}
+local lootNames = {"gold","coin","coins"}
 
-if currentGame then
-    print("SHINHUB: " .. currentGame.Name)
-else
-    print("SHINHUB: Unsupported game")
+local espObjects = {}
+
+local function containsAny(name, terms)
+    name=name:lower()
+    for _,term in ipairs(terms) do
+        if name:find(term,1,true) then
+            return true
+        end
+    end
+    return false
 end
 
--- SHINHUB EXPLOITS TAB
-local exploitsPage = tabs["Exploits"].page
+local function categoryFromName(name)
+    name=name:lower()
 
-local farmStates = {
-    Serve = false,
-    Trash = false,
-    Check = false,
-    All = false
+    if containsAny(name,entityNames) then return "Entities" end
+    if containsAny(name,keyNames) then return "Keys" end
+    if containsAny(name,itemNames) then return "Items" end
+    if containsAny(name,objectiveNames) then return "Objectives" end
+    if containsAny(name,lootNames) then return "Loot" end
+end
+
+-- Finds the named entity/container and highlights its main Model.
+local function getModelCategory(model)
+    if not model or not model:IsA("Model") then
+        return nil
+    end
+
+    local current=model
+    local highestModel=model
+
+    while current and current~=workspace do
+        if current:IsA("Model") then
+            highestModel=current
+        end
+
+        local category=categoryFromName(current.Name)
+
+        if category then
+            return category,highestModel
+        end
+
+        current=current.Parent
+    end
+
+    return nil
+end
+
+local function removeESP(obj)
+    local highlight=espObjects[obj]
+
+    if highlight then
+        highlight:Destroy()
+        espObjects[obj]=nil
+    end
+end
+
+local function applyModelESP(model)
+    if not model or not model:IsA("Model") then return end
+    if not model:IsDescendantOf(workspace) then return end
+
+    local category,target=getModelCategory(model)
+    if not category or not target then return end
+
+    local setting=espSettings[category]
+    if not setting or not setting.enabled then return end
+
+    if not target:FindFirstChildWhichIsA("BasePart",true) then
+        return
+    end
+
+    if espObjects[target] then
+        local existing=espObjects[target]
+        existing.FillColor=setting.color
+        existing.OutlineColor=setting.color
+        return
+    end
+
+    local highlight=Instance.new("Highlight")
+    highlight.Name="SHINHUB_ESP_"..category
+    highlight.Adornee=target
+    highlight.FillColor=setting.color
+    highlight.OutlineColor=setting.color
+    highlight.FillTransparency=.78
+    highlight.OutlineTransparency=.05
+    highlight.DepthMode=Enum.HighlightDepthMode.AlwaysOnTop
+    highlight.Parent=gui
+
+    espObjects[target]=highlight
+end
+
+local function applyESPFromObject(obj)
+    if not obj then return end
+
+    local current=obj
+
+    while current and current~=workspace do
+        if current:IsA("Model") then
+            applyModelESP(current)
+        end
+        current=current.Parent
+    end
+end
+
+local function refreshESP()
+    for obj in pairs(espObjects) do
+        removeESP(obj)
+    end
+
+    for _,obj in ipairs(workspace:GetDescendants()) do
+        if obj:IsA("Model") then
+            applyModelESP(obj)
+        end
+    end
+end
+
+workspace.DescendantAdded:Connect(function(obj)
+    task.defer(function()
+        if obj.Parent then
+            applyESPFromObject(obj)
+        end
+    end)
+end)
+
+workspace.DescendantRemoving:Connect(function(obj)
+    if espObjects[obj] then
+        removeESP(obj)
+    end
+end)
+
+-- ENTITY ALERTS
+
+local alertsEnabled=true
+local lastAlert={}
+local alertCooldown=5
+
+local alertEntities={
+    "rush","ambush","eyes","halt",
+    "dread","figure","sally","screech"
 }
 
-local function createFarmToggle(name, description, order)
-    local card = make("Frame", {
-        Size = UDim2.new(1, -6, 0, 52),
-        LayoutOrder = order,
-        BackgroundColor3 = Color3.fromRGB(28, 28, 34),
-        BorderSizePixel = 0
-    }, exploitsPage)
+local selectedEntities={}
+for _,entity in ipairs(alertEntities) do
+    selectedEntities[entity]=true
+end
 
-    make("UICorner", {
-        CornerRadius = UDim.new(0, 8)
-    }, card)
-
-    make("TextLabel", {
-        Size = UDim2.new(1, -100, 0, 22),
-        Position = UDim2.new(0, 12, 0, 5),
-        BackgroundTransparency = 1,
-        Text = name,
-        TextColor3 = Color3.new(1,1,1),
-        Font = Enum.Font.GothamBold,
-        TextSize = 12,
-        TextXAlignment = Enum.TextXAlignment.Left
-    }, card)
-
-    make("TextLabel", {
-        Size = UDim2.new(1, -100, 0, 17),
-        Position = UDim2.new(0, 12, 0, 27),
-        BackgroundTransparency = 1,
-        Text = description,
-        TextColor3 = Color3.fromRGB(165,165,175),
-        Font = Enum.Font.Gotham,
-        TextSize = 10,
-        TextXAlignment = Enum.TextXAlignment.Left
-    }, card)
-
-    local button = make("TextButton", {
-        Size = UDim2.new(0, 68, 0, 27),
-        Position = UDim2.new(1, -80, 0.5, -13),
-        BackgroundColor3 = Color3.fromRGB(150,45,45),
-        Text = "OFF",
-        TextColor3 = Color3.new(1,1,1),
-        Font = Enum.Font.GothamBold,
-        TextSize = 11
-    }, card)
-
-    make("UICorner", {
-        CornerRadius = UDim.new(0, 6)
-    }, button)
-
-    button.MouseButton1Click:Connect(function()
-        farmStates[order] = not farmStates[order]
-
-        button.Text = farmStates[order] and "ON" or "OFF"
-        button.BackgroundColor3 = farmStates[order]
-            and Color3.fromRGB(40,160,95)
-            or Color3.fromRGB(150,45,45)
+local function notify(message)
+    pcall(function()
+        StarterGui:SetCore("SendNotification", {
+            Title="SHINHUB",
+            Text=message,
+            Duration=4
+        })
     end)
 end
 
-createFarmToggle(
-    "Auto Serve",
-    "Passenger service",
-    "Serve"
-)
+local alertedModels=setmetatable({},{__mode="k"})
 
-createFarmToggle(
-    "Auto Trash",
-    "Trash collection",
-    "Trash"
-)
+local function identifyEntity(model)
+    if not model or not model:IsA("Model") then return nil end
 
-createFarmToggle(
-    "Auto Check Passengers",
-    "Passenger checking",
-    "Check"
-)
+    local current=model
 
-createFarmToggle(
-    "Auto Farm All",
-    "Enable all farming toggles",
-    "All"
-)
+    while current and current~=workspace do
+        local name=current.Name:lower()
 
-local stopButton = make("TextButton", {
-    Size = UDim2.new(1, -6, 0, 38),
-    LayoutOrder = 5,
-    BackgroundColor3 = Color3.fromRGB(170,45,45),
-    Text = "STOP ALL",
-    TextColor3 = Color3.new(1,1,1),
-    Font = Enum.Font.GothamBold,
-    TextSize = 12
-}, exploitsPage)
+        for _,entity in ipairs(alertEntities) do
+            if selectedEntities[entity] and name:find(entity,1,true) then
+                return entity
+            end
+        end
 
-make("UICorner", {
-    CornerRadius = UDim.new(0, 7)
-}, stopButton)
+        current=current.Parent
+    end
+end
 
-stopButton.MouseButton1Click:Connect(function()
-    for key in pairs(farmStates) do
-        farmStates[key] = false
+local function entityAlert(model)
+    if not alertsEnabled or not model or not model:IsA("Model") then return end
+    if alertedModels[model] then return end
+
+    local entity=identifyEntity(model)
+    if not entity then return end
+
+    task.wait(.2)
+
+    if not model.Parent or not model:IsDescendantOf(workspace) then return end
+    if not model:FindFirstChildWhichIsA("BasePart",true) then return end
+
+    alertedModels[model]=true
+
+    local now=os.clock()
+
+    if not lastAlert[entity] or now-lastAlert[entity]>=alertCooldown then
+        lastAlert[entity]=now
+        notify(entity:upper().." HAS SPAWNED")
+    end
+end
+
+workspace.DescendantAdded:Connect(function(obj)
+    if obj:IsA("Model") then
+        task.spawn(entityAlert,obj)
+    end
+end)
+
+-- ANTI ENTITY SETTINGS
+
+local antiEntity = {
+    Eyes=false,
+    Halt=false,
+    Dread=false,
+    Screech=false
+}
+
+local function findEntity(name)
+    for _,obj in ipairs(workspace:GetDescendants()) do
+        if obj:IsA("Model") and obj.Name:lower():find(name,1,true) then
+            return obj
+        end
+    end
+end
+
+local eyesConnection
+
+local function setAntiEyes(value)
+    antiEntity.Eyes=value
+
+    if eyesConnection then
+        eyesConnection:Disconnect()
+        eyesConnection=nil
     end
 
-    for _, obj in ipairs(exploitsPage:GetDescendants()) do
-        if obj:IsA("TextButton") and obj.Text == "ON" then
-            obj.Text = "OFF"
-            obj.BackgroundColor3 = Color3.fromRGB(150,45,45)
+    if value then
+        eyesConnection=RunService.Heartbeat:Connect(function()
+            local character=Player.Character
+            local root=character and character:FindFirstChild("HumanoidRootPart")
+            local eyes=findEntity("eyes")
+
+            if not root or not eyes then return end
+
+            local target=eyes.PrimaryPart or eyes:FindFirstChildWhichIsA("BasePart",true)
+            if not target then return end
+
+            local direction=root.Position-target.Position
+            direction=Vector3.new(direction.X,0,direction.Z)
+
+            if direction.Magnitude>0 then
+                root.CFrame=CFrame.lookAt(root.Position,root.Position+direction.Unit)
+            end
+        end)
+    end
+end
+
+local function setAntiHalt(value)
+    antiEntity.Halt=value
+
+    -- Local visual hiding only; this does not change server damage logic.
+    local halt=findEntity("halt")
+
+    if value and halt then
+        halt:Destroy()
+    end
+end
+
+local function setAntiDread(value)
+    antiEntity.Dread=value
+end
+
+local function setAntiScreech(value)
+    antiEntity.Screech=value
+end
+
+workspace.DescendantAdded:Connect(function(obj)
+    if obj:IsA("Model") then
+        task.defer(function()
+            if obj.Parent and antiEntity.Halt
+                and obj.Name:lower():find("halt",1,true) then
+                obj:Destroy()
+            end
+        end)
+    end
+end)
+
+-- CARD SYSTEM
+
+local featureObjects={}
+
+local function clearList()
+    for _,obj in ipairs(list:GetChildren()) do
+        if obj:IsA("GuiObject") then
+            obj:Destroy()
+        end
+    end
+
+    featureObjects={}
+end
+
+local function section(value)
+    local heading=text(list,value:upper(),10,C.cyan,Enum.Font.GothamBold)
+    heading.Size=UDim2.new(1,-5,0,22)
+end
+
+local function addSearch(box,name,description)
+    table.insert(featureObjects,{
+        box=box,
+        search=(name.." "..description):lower()
+    })
+end
+
+local function card(name,description,kind,callback,initial,minimum,maximum)
+    local height=kind=="slider" and 92 or 67
+
+    local box=make("Frame", {
+        Size=UDim2.new(1,-5,0,height),
+        BackgroundColor3=C.card,
+        BorderSizePixel=0
+    }, list)
+    round(box,10)
+    outline(box)
+
+    local nameLabel=text(box,name,13,C.white,Enum.Font.GothamBold)
+    nameLabel.Position=UDim2.fromOffset(13,9)
+    nameLabel.Size=UDim2.new(1,-100,0,22)
+
+    local desc=text(box,description,10,C.muted)
+    desc.Position=UDim2.fromOffset(13,32)
+    desc.Size=UDim2.new(1,-110,0,18)
+
+    addSearch(box,name,description)
+
+    if kind=="disabled" then
+        box.BackgroundColor3=C.black
+        nameLabel.TextColor3=C.muted
+        desc.TextColor3=Color3.fromRGB(180,180,180)
+
+        local unavailable=text(box,"UNAVAILABLE FOR NOW",9,C.white,Enum.Font.GothamBold)
+        unavailable.Position=UDim2.new(1,-155,0,9)
+        unavailable.Size=UDim2.fromOffset(140,20)
+        unavailable.TextXAlignment=Enum.TextXAlignment.Right
+
+    elseif kind=="toggle" then
+        local enabled=initial==true
+
+        local toggle=make("TextButton", {
+            Position=UDim2.new(1,-61,.5,-12),
+            Size=UDim2.fromOffset(46,24),
+            BackgroundColor3=enabled and C.cyan or C.off,
+            Text="",
+            AutoButtonColor=false
+        }, box)
+        round(toggle,20)
+
+        local knob=make("Frame", {
+            Position=enabled and UDim2.fromOffset(25,3) or UDim2.fromOffset(3,3),
+            Size=UDim2.fromOffset(18,18),
+            BackgroundColor3=C.white
+        }, toggle)
+        round(knob,20)
+
+        toggle.Activated:Connect(function()
+            enabled=not enabled
+
+            if callback then
+                callback(enabled)
+            end
+
+            TweenService:Create(toggle,TweenInfo.new(.18), {
+                BackgroundColor3=enabled and C.cyan or C.off
+            }):Play()
+
+            TweenService:Create(knob,TweenInfo.new(.18), {
+                Position=enabled and UDim2.fromOffset(25,3) or UDim2.fromOffset(3,3)
+            }):Play()
+        end)
+
+    elseif kind=="slider" then
+        minimum=minimum or 40
+        maximum=maximum or 120
+
+        local current=initial or minimum
+
+        local valueLabel=text(box,tostring(current),11,C.cyan,Enum.Font.GothamBold)
+        valueLabel.Position=UDim2.new(1,-55,0,9)
+        valueLabel.Size=UDim2.fromOffset(45,20)
+        valueLabel.TextXAlignment=Enum.TextXAlignment.Right
+
+        local bar=make("Frame", {
+            Position=UDim2.fromOffset(13,65),
+            Size=UDim2.new(1,-26,0,5),
+            BackgroundColor3=C.off
+        }, box)
+        round(bar,5)
+
+        local fill=make("Frame", {
+            Size=UDim2.new((current-minimum)/(maximum-minimum),0,1,0),
+            BackgroundColor3=C.cyan
+        }, bar)
+        round(fill,5)
+
+        local dragging=false
+
+        local function change(input)
+            local p=math.clamp(
+                (input.Position.X-bar.AbsolutePosition.X)/bar.AbsoluteSize.X,
+                0,1
+            )
+
+            local v=math.floor(minimum+p*(maximum-minimum)+.5)
+
+            if callback then
+                callback(v)
+            end
+
+            valueLabel.Text=tostring(v)
+            fill.Size=UDim2.new(p,0,1,0)
+        end
+
+        bar.InputBegan:Connect(function(input)
+            if input.UserInputType==Enum.UserInputType.MouseButton1
+                or input.UserInputType==Enum.UserInputType.Touch then
+                dragging=true
+                change(input)
+            end
+        end)
+
+        UserInputService.InputChanged:Connect(function(input)
+            if dragging and (
+                input.UserInputType==Enum.UserInputType.MouseMovement
+                or input.UserInputType==Enum.UserInputType.Touch
+            ) then
+                change(input)
+            end
+        end)
+
+        UserInputService.InputEnded:Connect(function(input)
+            if input.UserInputType==Enum.UserInputType.MouseButton1
+                or input.UserInputType==Enum.UserInputType.Touch then
+                dragging=false
+            end
+        end)
+    end
+end
+
+-- ESP CARDS
+
+local function espCard(category,description)
+    local setting=espSettings[category]
+
+    local box=make("Frame", {
+        Size=UDim2.new(1,-5,0,67),
+        BackgroundColor3=C.card,
+        BorderSizePixel=0
+    }, list)
+    round(box,10)
+    outline(box)
+
+    local indicator=make("Frame", {
+        Position=UDim2.fromOffset(13,25),
+        Size=UDim2.fromOffset(8,8),
+        BackgroundColor3=setting.color,
+        BorderSizePixel=0
+    }, box)
+    round(indicator,8)
+
+    local nameLabel=text(box,category,13,C.white,Enum.Font.GothamBold)
+    nameLabel.Position=UDim2.fromOffset(29,9)
+    nameLabel.Size=UDim2.new(1,-120,0,22)
+
+    local desc=text(box,description,10,C.muted)
+    desc.Position=UDim2.fromOffset(29,32)
+    desc.Size=UDim2.new(1,-120,0,18)
+
+    addSearch(box,category,description)
+
+    local enabled=setting.enabled
+
+    local toggle=make("TextButton", {
+        Position=UDim2.new(1,-61,.5,-12),
+        Size=UDim2.fromOffset(46,24),
+        BackgroundColor3=enabled and setting.color or C.off,
+        Text="",
+        AutoButtonColor=false
+    }, box)
+    round(toggle,20)
+
+    local knob=make("Frame", {
+        Position=enabled and UDim2.fromOffset(25,3) or UDim2.fromOffset(3,3),
+        Size=UDim2.fromOffset(18,18),
+        BackgroundColor3=C.white
+    }, toggle)
+    round(knob,20)
+
+    toggle.Activated:Connect(function()
+        enabled=not enabled
+        setting.enabled=enabled
+
+        TweenService:Create(toggle,TweenInfo.new(.18), {
+            BackgroundColor3=enabled and setting.color or C.off
+        }):Play()
+
+        TweenService:Create(knob,TweenInfo.new(.18), {
+            Position=enabled and UDim2.fromOffset(25,3) or UDim2.fromOffset(3,3)
+        }):Play()
+
+        refreshESP()
+    end)
+end
+
+-- PAGES
+
+local pages={"Overview","Visuals","Camera","Exploits","Settings"}
+local buttons={}
+
+local function render(page)
+    pageTitle.Text=page
+    search.Text=""
+    clearList()
+
+    if page=="Overview" then
+        pageDesc.Text="Your client-side control center."
+
+        section("Welcome")
+        card("SHINHUB V8.6","Black Label interface is running.","info")
+        card("Client status","Local visual settings and alerts.","info")
+
+    elseif page=="Visuals" then
+        pageDesc.Text="Local lighting, ESP and character appearance."
+
+        section("Environment")
+        card("Fullbright","Brighten your local game view.","toggle",setFullbright,fullbright)
+        card("Self Glow","Highlight your own character locally.","toggle",setGlow,selfGlow)
+
+        section("ESP Categories")
+        espCard("Entities","Rush, Ambush, Eyes, Halt, Dread, Dupe, Figure, Sally, Screech")
+        espCard("Keys","Keys and keycards")
+        espCard("Items","Lighter, flashlight, vitamins, crucifix and more")
+        espCard("Objectives","Levers, switches, breakers and buttons")
+        espCard("Loot","Gold and coins")
+
+    elseif page=="Camera" then
+        pageDesc.Text="Adjust your local camera view."
+
+        section("Camera controls")
+        card("Field of View","Adjust camera FOV from 40 to 120.",
+            "slider",setFov,fov,40,120)
+
+    elseif page=="Exploits" then
+        pageDesc.Text="Entity detection and local character controls."
+
+        section("Movement")
+        card("Speed","Choose local WalkSpeed from 16 to 20.",
+            "slider",setSelectedSpeed,selectedSpeed,16,20)
+        card("Enable Speed","Apply selected local WalkSpeed.",
+            "toggle",setSpeedEnabled,speedEnabled)
+
+        section("Anti-Entity Protection")
+        card("Anti Eyes","Turn character away from Eyes; camera stays normal.",
+            "toggle",setAntiEyes,antiEntity.Eyes)
+        card("Anti Halt","Locally remove Halt in this game.",
+            "toggle",setAntiHalt,antiEntity.Halt)
+        card("Anti Dread","Requires server-side damage handling.",
+            "toggle",setAntiDread,antiEntity.Dread)
+        card("Anti Screech","Requires server-side damage handling.",
+            "toggle",setAntiScreech,antiEntity.Screech)
+
+        section("Entity Detection")
+        card("Entity Notifications","Master switch for spawn alerts.",
+            "toggle",function(v)
+                alertsEnabled=v
+            end,alertsEnabled)
+
+        section("Choose Entities")
+
+        for _,entity in ipairs(alertEntities) do
+            local display=entity:sub(1,1):upper()..entity:sub(2)
+
+            card(display,"Notify when "..display.." appears.",
+                "toggle",function(v)
+                    selectedEntities[entity]=v
+                end,selectedEntities[entity])
+        end
+
+        section("God Mode")
+        card("God Mode","Protection is being built in Roblox Studio.",
+            "disabled")
+
+    elseif page=="Settings" then
+        pageDesc.Text=""
+        -- Settings stays empty. Search bar remains visible.
+    end
+end
+
+-- NAVIGATION
+
+for i,page in ipairs(pages) do
+    local button=make("TextButton", {
+        Position=UDim2.fromOffset(9,43+(i-1)*47),
+        Size=UDim2.new(1,-18,0,38),
+        BackgroundColor3=page=="Overview" and C.card2 or C.panel,
+        Text="   "..page,
+        TextColor3=page=="Overview" and C.cyan or C.muted,
+        TextSize=12,
+        Font=Enum.Font.GothamBold,
+        TextXAlignment=Enum.TextXAlignment.Left,
+        AutoButtonColor=false
+    }, sidebar)
+
+    round(button,8)
+    buttons[page]=button
+
+    button.Activated:Connect(function()
+        for name,b in pairs(buttons) do
+            b.BackgroundColor3=name==page and C.card2 or C.panel
+            b.TextColor3=name==page and C.cyan or C.muted
+        end
+
+        render(page)
+    end)
+end
+
+search:GetPropertyChangedSignal("Text"):Connect(function()
+    local query=search.Text:lower()
+
+    for _,item in ipairs(featureObjects) do
+        item.box.Visible=item.search:find(query,1,true)~=nil
+    end
+end)
+
+-- FLOATING BUTTON
+
+local floating=make("TextButton", {
+    Name="SH_FloatingButton",
+    Position=UDim2.new(0,22,.5,-25),
+    Size=UDim2.fromOffset(54,54),
+    BackgroundColor3=C.panel,
+    Text="SH",
+    TextColor3=C.cyan,
+    TextSize=17,
+    Font=Enum.Font.GothamBlack,
+    AutoButtonColor=false
+}, gui)
+round(floating,14)
+outline(floating)
+
+local function draggable(handle,target)
+    local moving=false
+    local start
+    local originalPosition
+
+    handle.InputBegan:Connect(function(input)
+        if input.UserInputType==Enum.UserInputType.MouseButton1
+            or input.UserInputType==Enum.UserInputType.Touch then
+            moving=true
+            start=input.Position
+            originalPosition=target.Position
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(input)
+        if moving and (
+            input.UserInputType==Enum.UserInputType.MouseMovement
+            or input.UserInputType==Enum.UserInputType.Touch
+        ) then
+            local delta=input.Position-start
+
+            target.Position=UDim2.new(
+                originalPosition.X.Scale,
+                originalPosition.X.Offset+delta.X,
+                originalPosition.Y.Scale,
+                originalPosition.Y.Offset+delta.Y
+            )
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType==Enum.UserInputType.MouseButton1
+            or input.UserInputType==Enum.UserInputType.Touch then
+            moving=false
+        end
+    end)
+end
+
+draggable(header,main)
+draggable(floating,floating)
+
+floating.Activated:Connect(function()
+    main.Visible=not main.Visible
+end)
+
+close.Activated:Connect(function()
+    main.Visible=false
+end)
+
+-- RESPAWN
+
+Player.CharacterAdded:Connect(function(character)
+    task.wait(1)
+
+    bindSpeedHumanoid(character)
+
+    if selfGlow then
+        setGlow(true)
+    end
+end)
+
+-- PERIODIC ESP RESCAN
+
+task.spawn(function()
+    while gui.Parent do
+        task.wait(2)
+
+        local anyEnabled=false
+
+        for _,setting in pairs(espSettings) do
+            if setting.enabled then
+                anyEnabled=true
+                break
+            end
+        end
+
+        if anyEnabled then
+            refreshESP()
         end
     end
 end)
 
-local placeId = game.PlaceId
-
-local supportedGames = {
-    -- Add authorized game modules here
-}
-
-local currentGame = supportedGames[placeId]
-
-if currentGame then
-    print("SHINHUB: " .. currentGame.Name)
-else
-    print("SHINHUB: Unsupported game")
-end
+render("Overview")
