@@ -1,5 +1,7 @@
--- dutchhub  V8.6 | BLACK LABEL
+
+-- dutchhub V8.6 | BLACK LABEL
 -- FULL MENU + FIXED ENTITY ESP
+-- GOD MODE REMOVED
 -- Roblox Studio LocalScript
 
 local Players = game:GetService("Players")
@@ -876,10 +878,6 @@ local function render(page)
                     selectedEntities[entity]=v
                 end,selectedEntities[entity])
         end
-
-        section("God Mode")
-        card("God Mode","Protection is being built in Roblox Studio.",
-            "disabled")
 
     elseif page=="Settings" then
         pageDesc.Text=""
