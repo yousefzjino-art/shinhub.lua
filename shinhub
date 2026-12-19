@@ -1,671 +1,17 @@
 -- ============================================================
--- BREADHUB // PART 2: MENU (PUT BELOW KEY SYSTEM)
+-- PART 2: KEY SYSTEM (TOP)
 -- ============================================================
 
-local Players      = game:GetService("Players")
-local RunService   = game:GetService("RunService")
-local UIS          = game:GetService("UserInputService")
-local TweenService = game:GetService("TweenService")
-local Lighting     = game:GetService("Lighting")
-local Workspace    = game:GetService("Workspace")
-
-local lp = Players.LocalPlayer
-local ParentGui = (gethui and gethui()) or lp:FindFirstChild("PlayerGui") or game:GetService("CoreGui")
-
-local C = {
-    bg     = Color3.fromRGB(13, 13, 18),
-    panel  = Color3.fromRGB(19, 19, 26),
-    card   = Color3.fromRGB(25, 25, 35),
-    accent = Color3.fromRGB(138, 110, 255),
-    text   = Color3.fromRGB(240, 242, 250),
-    dim    = Color3.fromRGB(130, 135, 160),
-    danger = Color3.fromRGB(255, 85, 110),
-    gold   = Color3.fromRGB(255, 205, 70),
-    cyan   = Color3.fromRGB(0, 215, 255),
-    orange = Color3.fromRGB(255, 165, 0),
-}
-
-local State = {
-    PlayerESP = false, EntityESP = false, DoorESP = false, ItemESP = false,
-    Fullbright = false, SpeedEnabled = false, Speed = 75, Jump = 80,
-    AutoInteract = false, NoClip = false, AntiRagdoll = true,
-    GodMode = false, AntiEyes = false, ZeroHitbox = false,
-}
-
-local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "BreadHub"
-ScreenGui.ResetOnSpawn = false
-ScreenGui.IgnoreGuiInset = true
-ScreenGui.DisplayOrder = 999999
-ScreenGui.Enabled = false -- HIDDEN until key system sets it true
-ScreenGui.Parent = ParentGui
-
--- FLOATING ICON
-local FloatIcon = Instance.new("TextButton")
-FloatIcon.Size = UDim2.new(0, 48, 0, 48)
-FloatIcon.Position = UDim2.new(0, 16, 0, 90)
-FloatIcon.BackgroundColor3 = C.panel
-FloatIcon.Text = ""
-FloatIcon.AutoButtonColor = false
-FloatIcon.Parent = ScreenGui
-Instance.new("UICorner", FloatIcon).CornerRadius = UDim.new(0, 12)
-
-local FloatStroke = Instance.new("UIStroke")
-FloatStroke.Color = C.accent
-FloatStroke.Thickness = 1.5
-FloatStroke.Parent = FloatIcon
-
-local FBread = Instance.new("Frame")
-FBread.Size = UDim2.new(0, 30, 0, 30)
-FBread.Position = UDim2.new(0.5, -15, 0.5, -15)
-FBread.BackgroundColor3 = Color3.fromRGB(215, 155, 75)
-FBread.BorderSizePixel = 0
-FBread.Parent = FloatIcon
-Instance.new("UICorner", FBread).CornerRadius = UDim.new(0, 7)
-
-local FCrust = Instance.new("Frame")
-FCrust.Size = UDim2.new(0.78, 0, 0.22, 0)
-FCrust.Position = UDim2.new(0.11, 0, 0.08, 0)
-FCrust.BackgroundColor3 = Color3.fromRGB(145, 85, 30)
-FCrust.BorderSizePixel = 0
-FCrust.Parent = FBread
-Instance.new("UICorner", FCrust).CornerRadius = UDim.new(1, 0)
-
-local FLensL = Instance.new("Frame")
-FLensL.Size = UDim2.new(0, 9, 0, 5)
-FLensL.Position = UDim2.new(0, 4, 0, 12)
-FLensL.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
-FLensL.BorderSizePixel = 0
-FLensL.Parent = FBread
-Instance.new("UICorner", FLensL).CornerRadius = UDim.new(0, 2)
-
-local FLensR = Instance.new("Frame")
-FLensR.Size = UDim2.new(0, 9, 0, 5)
-FLensR.Position = UDim2.new(1, -13, 0, 12)
-FLensR.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
-FLensR.BorderSizePixel = 0
-FLensR.Parent = FBread
-Instance.new("UICorner", FLensR).CornerRadius = UDim.new(0, 2)
-
-local FBridge = Instance.new("Frame")
-FBridge.Size = UDim2.new(0, 4, 0, 2)
-FBridge.Position = UDim2.new(0.5, -2, 0, 14)
-FBridge.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
-FBridge.BorderSizePixel = 0
-FBridge.Parent = FBread
-
-local FSmirk = Instance.new("Frame")
-FSmirk.Size = UDim2.new(0, 11, 0, 2)
-FSmirk.Position = UDim2.new(0.5, -5.5, 0, 22)
-FSmirk.BackgroundColor3 = Color3.fromRGB(100, 55, 15)
-FSmirk.BorderSizePixel = 0
-FSmirk.Parent = FBread
-Instance.new("UICorner", FSmirk).CornerRadius = UDim.new(1, 0)
-
-local iconDrag, iconMoved, iconStart, iconStartInput = false, false, nil, Vector2.new()
-FloatIcon.InputBegan:Connect(function(i)
-    if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
-        iconDrag = true; iconMoved = false; iconStart = FloatIcon.Position; iconStartInput = i.Position
-    end
-end)
-UIS.InputChanged:Connect(function(i)
-    if iconDrag and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
-        local d = i.Position - iconStartInput
-        if d.Magnitude > 6 then iconMoved = true end
-        FloatIcon.Position = UDim2.new(iconStart.X.Scale, iconStart.X.Offset + d.X, iconStart.Y.Scale, iconStart.Y.Offset + d.Y)
-    end
-end)
-UIS.InputEnded:Connect(function(i)
-    if iconDrag and (i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch) then
-        iconDrag = false
-        if not iconMoved then ScreenGui.Enabled = not ScreenGui.Enabled end
-    end
-end)
-
--- MAIN WINDOW
-local Main = Instance.new("Frame")
-Main.Size = UDim2.new(0, 640, 0, 440)
-Main.Position = UDim2.new(0.5, -320, 0.5, -220)
-Main.BackgroundColor3 = C.bg
-Main.BorderSizePixel = 0
-Main.ClipsDescendants = true
-Main.Parent = ScreenGui
-Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 14)
-
-local MainStroke = Instance.new("UIStroke")
-MainStroke.Color = C.accent
-MainStroke.Thickness = 1.4
-MainStroke.Transparency = 0.35
-MainStroke.Parent = Main
-
-local TopBar = Instance.new("Frame")
-TopBar.Size = UDim2.new(1, 0, 0, 52)
-TopBar.BackgroundColor3 = C.panel
-TopBar.BorderSizePixel = 0
-TopBar.Parent = Main
-
-local Logo = Instance.new("Frame")
-Logo.Size = UDim2.new(0, 32, 0, 32)
-Logo.Position = UDim2.new(0, 12, 0, 10)
-Logo.BackgroundColor3 = Color3.fromRGB(215, 155, 75)
-Logo.BorderSizePixel = 0
-Logo.Parent = TopBar
-Instance.new("UICorner", Logo).CornerRadius = UDim.new(0, 8)
-
-local CrustTop = Instance.new("Frame")
-CrustTop.Size = UDim2.new(0.78, 0, 0.22, 0)
-CrustTop.Position = UDim2.new(0.11, 0, 0.08, 0)
-CrustTop.BackgroundColor3 = Color3.fromRGB(145, 85, 30)
-CrustTop.BorderSizePixel = 0
-CrustTop.Parent = Logo
-Instance.new("UICorner", CrustTop).CornerRadius = UDim.new(1, 0)
-
-local LensL = Instance.new("Frame")
-LensL.Size = UDim2.new(0, 10, 0, 6)
-LensL.Position = UDim2.new(0, 4, 0, 13)
-LensL.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
-LensL.BorderSizePixel = 0
-LensL.Parent = Logo
-Instance.new("UICorner", LensL).CornerRadius = UDim.new(0, 2)
-
-local LensR = Instance.new("Frame")
-LensR.Size = UDim2.new(0, 10, 0, 6)
-LensR.Position = UDim2.new(1, -14, 0, 13)
-LensR.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
-LensR.BorderSizePixel = 0
-LensR.Parent = Logo
-Instance.new("UICorner", LensR).CornerRadius = UDim.new(0, 2)
-
-local Bridge = Instance.new("Frame")
-Bridge.Size = UDim2.new(0, 4, 0, 2)
-Bridge.Position = UDim2.new(0.5, -2, 0, 15)
-Bridge.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
-Bridge.BorderSizePixel = 0
-Bridge.Parent = Logo
-
-local Smirk = Instance.new("Frame")
-Smirk.Size = UDim2.new(0, 12, 0, 2)
-Smirk.Position = UDim2.new(0.5, -6, 0, 24)
-Smirk.BackgroundColor3 = Color3.fromRGB(100, 55, 15)
-Smirk.BorderSizePixel = 0
-Smirk.Parent = Logo
-Instance.new("UICorner", Smirk).CornerRadius = UDim.new(1, 0)
-
-local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(0, 160, 1, 0)
-Title.Position = UDim2.new(0, 50, 0, 0)
-Title.BackgroundTransparency = 1
-Title.Text = "BREADHUB"
-Title.TextColor3 = C.text
-Title.Font = Enum.Font.GothamBold
-Title.TextSize = 15
-Title.TextXAlignment = Enum.TextXAlignment.Left
-Title.Parent = TopBar
-
-local CloseBtn = Instance.new("TextButton")
-CloseBtn.Size = UDim2.new(0, 30, 0, 30)
-CloseBtn.Position = UDim2.new(1, -40, 0, 11)
-CloseBtn.BackgroundColor3 = C.card
-CloseBtn.Text = "×"
-CloseBtn.TextColor3 = C.dim
-CloseBtn.Font = Enum.Font.GothamBold
-CloseBtn.TextSize = 18
-CloseBtn.AutoButtonColor = false
-CloseBtn.Parent = TopBar
-Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 8)
-CloseBtn.MouseButton1Click:Connect(function() ScreenGui.Enabled = false end)
-
-local TabBar = Instance.new("Frame")
-TabBar.Size = UDim2.new(1, -24, 0, 36)
-TabBar.Position = UDim2.new(0, 12, 0, 60)
-TabBar.BackgroundTransparency = 1
-TabBar.Parent = Main
-
-local TabLayout = Instance.new("UIListLayout")
-TabLayout.FillDirection = Enum.FillDirection.Horizontal
-TabLayout.Padding = UDim.new(0, 8)
-TabLayout.Parent = TabBar
-
-local Content = Instance.new("Frame")
-Content.Size = UDim2.new(1, -24, 1, -108)
-Content.Position = UDim2.new(0, 12, 0, 100)
-Content.BackgroundTransparency = 1
-Content.Parent = Main
-
-local Pages, TabButtons = {}, {}
-
-local function switchTab(name)
-    for n, page in Pages do page.Visible = (n == name) end
-    for n, btn in TabButtons do
-        local active = (n == name)
-        TweenService:Create(btn, TweenInfo.new(0.15), {
-            BackgroundColor3 = active and C.accent or C.card,
-            TextColor3 = active and Color3.new(1,1,1) or C.dim
-        }):Play()
-    end
-end
-
-local function addTab(name)
-    local btn = Instance.new("TextButton")
-    btn.Size = UDim2.new(0, 105, 0, 34)
-    btn.BackgroundColor3 = C.card
-    btn.Text = name
-    btn.TextColor3 = C.dim
-    btn.Font = Enum.Font.GothamBold
-    btn.TextSize = 12
-    btn.AutoButtonColor = false
-    btn.Parent = TabBar
-    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
-
-    local page = Instance.new("ScrollingFrame")
-    page.Size = UDim2.new(1, 0, 1, 0)
-    page.BackgroundTransparency = 1
-    page.BorderSizePixel = 0
-    page.ScrollBarThickness = 3
-    page.ScrollBarImageColor3 = C.accent
-    page.AutomaticCanvasSize = Enum.AutomaticSize.Y
-    page.Visible = false
-    page.Parent = Content
-
-    local lay = Instance.new("UIListLayout")
-    lay.Padding = UDim.new(0, 8)
-    lay.Parent = page
-
-    Pages[name] = page
-    TabButtons[name] = btn
-    btn.MouseButton1Click:Connect(function() switchTab(name) end)
-end
-
-local function addSection(page, title)
-    local l = Instance.new("TextLabel")
-    l.Size = UDim2.new(1, 0, 0, 20)
-    l.BackgroundTransparency = 1
-    l.Text = string.upper(title)
-    l.TextColor3 = C.dim
-    l.Font = Enum.Font.GothamBold
-    l.TextSize = 10
-    l.TextXAlignment = Enum.TextXAlignment.Left
-    l.Parent = page
-end
-
-local function addToggle(page, label, default, cb)
-    local row = Instance.new("Frame")
-    row.Size = UDim2.new(1, 0, 0, 40)
-    row.BackgroundColor3 = C.card
-    row.BorderSizePixel = 0
-    row.Parent = page
-    Instance.new("UICorner", row).CornerRadius = UDim.new(0, 9)
-
-    local lbl = Instance.new("TextLabel")
-    lbl.Size = UDim2.new(1, -80, 1, 0)
-    lbl.Position = UDim2.new(0, 14, 0, 0)
-    lbl.BackgroundTransparency = 1
-    lbl.Text = label
-    lbl.TextColor3 = C.text
-    lbl.Font = Enum.Font.GothamMedium
-    lbl.TextSize = 12
-    lbl.TextXAlignment = Enum.TextXAlignment.Left
-    lbl.Parent = row
-
-    local track = Instance.new("Frame")
-    track.Size = UDim2.new(0, 40, 0, 20)
-    track.Position = UDim2.new(1, -54, 0.5, -10)
-    track.BackgroundColor3 = Color3.fromRGB(34, 37, 50)
-    track.BorderSizePixel = 0
-    track.Parent = row
-    Instance.new("UICorner", track).CornerRadius = UDim.new(1, 0)
-
-    local knob = Instance.new("Frame")
-    knob.Size = UDim2.new(0, 14, 0, 14)
-    knob.Position = UDim2.new(0, 3, 0.5, -7)
-    knob.BackgroundColor3 = Color3.fromRGB(200, 205, 225)
-    knob.BorderSizePixel = 0
-    knob.Parent = track
-    Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
-
-    local state = default
-    local function render()
-        if state then
-            TweenService:Create(track, TweenInfo.new(0.2), {BackgroundColor3 = C.accent}):Play()
-            TweenService:Create(knob, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-                Position = UDim2.new(1, -17, 0.5, -7),
-                BackgroundColor3 = Color3.new(1, 1, 1)
-            }):Play()
-        else
-            TweenService:Create(track, TweenInfo.new(0.2), {BackgroundColor3 = Color3.fromRGB(34, 37, 50)}):Play()
-            TweenService:Create(knob, TweenInfo.new(0.2), {
-                Position = UDim2.new(0, 3, 0.5, -7),
-                BackgroundColor3 = Color3.fromRGB(200, 205, 225)
-            }):Play()
-        end
-    end
-
-    row.InputBegan:Connect(function(i)
-        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
-            state = not state
-            render()
-            pcall(cb, state)
-        end
-    end)
-    render()
-end
-
-local function addSlider(page, label, min, max, default, cb)
-    local row = Instance.new("Frame")
-    row.Size = UDim2.new(1, 0, 0, 52)
-    row.BackgroundColor3 = C.card
-    row.BorderSizePixel = 0
-    row.Parent = page
-    Instance.new("UICorner", row).CornerRadius = UDim.new(0, 9)
-
-    local lbl = Instance.new("TextLabel")
-    lbl.Size = UDim2.new(1, -70, 0, 18)
-    lbl.Position = UDim2.new(0, 14, 0, 6)
-    lbl.BackgroundTransparency = 1
-    lbl.Text = label
-    lbl.TextColor3 = C.text
-    lbl.Font = Enum.Font.GothamMedium
-    lbl.TextSize = 12
-    lbl.TextXAlignment = Enum.TextXAlignment.Left
-    lbl.Parent = row
-
-    local val = Instance.new("TextLabel")
-    val.Size = UDim2.new(0, 55, 0, 18)
-    val.Position = UDim2.new(1, -69, 0, 6)
-    val.BackgroundTransparency = 1
-    val.Text = tostring(default)
-    val.TextColor3 = C.accent
-    val.Font = Enum.Font.GothamBold
-    val.TextSize = 12
-    val.TextXAlignment = Enum.TextXAlignment.Right
-    val.Parent = row
-
-    local bar = Instance.new("Frame")
-    bar.Size = UDim2.new(1, -28, 0, 5)
-    bar.Position = UDim2.new(0, 14, 0, 34)
-    bar.BackgroundColor3 = Color3.fromRGB(34, 37, 50)
-    bar.BorderSizePixel = 0
-    bar.Parent = row
-    Instance.new("UICorner", bar).CornerRadius = UDim.new(1, 0)
-
-    local fill = Instance.new("Frame")
-    fill.Size = UDim2.new((default - min) / (max - min), 0, 1, 0)
-    fill.BackgroundColor3 = C.accent
-    fill.BorderSizePixel = 0
-    fill.Parent = bar
-    Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
-
-    local drag = false
-    local function update(x)
-        local a = math.clamp((x - bar.AbsolutePosition.X) / bar.AbsoluteSize.X, 0, 1)
-        local v = math.floor(min + a * (max - min) + 0.5)
-        fill.Size = UDim2.new(a, 0, 1, 0)
-        val.Text = tostring(v)
-        pcall(cb, v)
-    end
-
-    bar.InputBegan:Connect(function(i)
-        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
-            drag = true
-            update(i.Position.X)
-        end
-    end)
-    UIS.InputChanged:Connect(function(i)
-        if drag and (i.UserInputType == Enum.UserInputType.MouseMovement or i.UserInputType == Enum.UserInputType.Touch) then
-            update(i.Position.X)
-        end
-    end)
-    UIS.InputEnded:Connect(function()
-        drag = false
-    end)
-end
-
-local ESPFolder = Instance.new("Folder")
-ESPFolder.Name = "BreadESP"
-ESPFolder.Parent = Workspace
-
-local function addHighlight(parent, color)
-    if not parent then return end
-    local h = Instance.new("Highlight")
-    h.FillColor = color
-    h.OutlineColor = color
-    h.FillTransparency = 0.65
-    h.OutlineTransparency = 0
-    h.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
-    h.Adornee = parent
-    h.Parent = ESPFolder
-end
-
-local function addBillboard(parent, text, color)
-    if not parent then return end
-    local bb = Instance.new("BillboardGui")
-    bb.Size = UDim2.new(0, 140, 0, 28)
-    bb.StudsOffset = Vector3.new(0, 3, 0)
-    bb.AlwaysOnTop = true
-    bb.Adornee = parent
-    bb.Parent = ESPFolder
-    local lbl = Instance.new("TextLabel")
-    lbl.Size = UDim2.new(1, 0, 1, 0)
-    lbl.BackgroundTransparency = 1
-    lbl.Text = text
-    lbl.TextColor3 = color
-    lbl.TextStrokeTransparency = 0
-    lbl.Font = Enum.Font.GothamBold
-    lbl.TextSize = 12
-    lbl.Parent = bb
-end
-
-local ENTITY_NAMES = {
-    ["Seek"]=true,["Figure"]=true,["Rush"]=true,["Ambush"]=true,
-    ["Screech"]=true,["Hide"]=true,["Glitch"]=true,["Jack"]=true,
-    ["Halt"]=true,["Timothy"]=true,["Dupe"]=true,["Eyes"]=true
-}
-local ITEM_KEYWORDS = {"Key","Lockpick","Vitamins","Flashlight","Lighter","Crucifix","Bandage","Revolver","Shears","Library","Battery","Candle"}
-local DOOR_KEYWORDS = {"door","gate","locker","closet"}
-
-local function isItem(name)
-    for _, k in ipairs(ITEM_KEYWORDS) do
-        if string.find(name, k, 1, true) then return true end
-    end
-    return false
-end
-
-local function isDoor(name)
-    local lower = name:lower()
-    for _, k in ipairs(DOOR_KEYWORDS) do
-        if string.find(lower, k, 1, true) then return true end
-    end
-    return false
-end
-
-task.spawn(function()
-    while ScreenGui.Parent do
-        task.wait(0.8)
-        pcall(function()
-            for _, o in ipairs(ESPFolder:GetChildren()) do o:Destroy() end
-            if not ScreenGui.Enabled then return end
-
-            if State.PlayerESP then
-                for _, plr in Players:GetPlayers() do
-                    if plr ~= lp and plr.Character then
-                        addHighlight(plr.Character, C.cyan)
-                        local head = plr.Character:FindFirstChild("Head") or plr.Character.PrimaryPart
-                        addBillboard(head, plr.Name, C.cyan)
-                    end
-                end
-            end
-
-            if State.EntityESP then
-                for _, obj in Workspace:GetDescendants() do
-                    if obj:IsA("Model") and ENTITY_NAMES[obj.Name] then
-                        addHighlight(obj, C.danger)
-                        local head = obj:FindFirstChild("Head") or obj.PrimaryPart or obj:FindFirstChildWhichIsA("BasePart")
-                        addBillboard(head, "[ENTITY] " .. obj.Name, C.danger)
-                    end
-                end
-            end
-
-            if State.DoorESP then
-                for _, obj in Workspace:GetDescendants() do
-                    if (obj:IsA("Model") or obj:IsA("BasePart")) and isDoor(obj.Name) then
-                        addHighlight(obj, C.orange)
-                        local part = obj:IsA("BasePart") and obj or obj:FindFirstChildWhichIsA("BasePart")
-                        addBillboard(part, "[DOOR] " .. obj.Name, C.orange)
-                    end
-                end
-            end
-
-            if State.ItemESP then
-                for _, obj in Workspace:GetDescendants() do
-                    if (obj:IsA("BasePart") or obj:IsA("Model")) and isItem(obj.Name) then
-                        local part = obj:IsA("BasePart") and obj or obj:FindFirstChildWhichIsA("BasePart")
-                        addHighlight(obj, C.gold)
-                        addBillboard(part, obj.Name, C.gold)
-                    end
-                end
-            end
-        end)
-    end
-end)
-
-RunService.Heartbeat:Connect(function()
-    if not lp.Character then return end
-    local hum = lp.Character:FindFirstChildOfClass("Humanoid")
-    local hrp = lp.Character:FindFirstChild("HumanoidRootPart")
-    if not hum or not hrp then return end
-
-    if State.SpeedEnabled then
-        local spd = math.min(State.Speed, 75)
-        hum.UseJumpPower = true
-        hum.WalkSpeed = spd
-        hum.JumpPower = State.Jump
-        hum.JumpHeight = State.Jump / 10
-        if hum.MoveDirection.Magnitude > 0 then
-            local dir = hum.MoveDirection
-            hrp.Velocity = hrp.Velocity:Lerp(Vector3.new(dir.X * spd, hrp.Velocity.Y, dir.Z * spd), 0.25)
-        end
-    end
-
-    if State.GodMode then
-        pcall(function()
-            if hum.Health < hum.MaxHealth then hum.Health = hum.MaxHealth end
-            if not lp.Character:FindFirstChildOfClass("ForceField") then
-                local f = Instance.new("ForceField")
-                f.Parent = lp.Character
-            end
-        end)
-    end
-
-    if State.AntiRagdoll then
-        pcall(function()
-            if hum.PlatformStand then hum.PlatformStand = false end
-            if hum.Sit then hum.Sit = false end
-        end)
-    end
-end)
-
-task.spawn(function()
-    while ScreenGui.Parent do
-        task.wait(0.15)
-        if lp.Character and ScreenGui.Enabled then
-            local hum = lp.Character:FindFirstChildOfClass("Humanoid")
-            if hum then
-                if State.AntiEyes then
-                    pcall(function()
-                        for _, obj in Workspace:GetDescendants() do
-                            if (obj:IsA("Model") or obj:IsA("BasePart")) and obj.Name == "Eyes" then
-                                obj:Destroy()
-                            end
-                        end
-                    end)
-                end
-                if State.ZeroHitbox then
-                    pcall(function()
-                        for _, part in ipairs(lp.Character:GetDescendants()) do
-                            if part:IsA("BasePart") then
-                                part.CanCollide = false
-                                part.CanQuery = false
-                                part.CanTouch = false
-                            end
-                        end
-                    end)
-                end
-                if State.NoClip then
-                    pcall(function()
-                        for _, part in ipairs(lp.Character:GetDescendants()) do
-                            if part:IsA("BasePart") then part.CanCollide = false end
-                        end
-                    end)
-                end
-                if State.AutoInteract then
-                    pcall(function()
-                        local hrp = lp.Character:FindFirstChild("HumanoidRootPart")
-                        if not hrp then return end
-                        for _, obj in Workspace:GetDescendants() do
-                            if obj:IsA("ProximityPrompt") and obj.Enabled and obj.Parent and obj.Parent:IsA("BasePart") then
-                                if (obj.Parent.Position - hrp.Position).Magnitude <= 35 then
-                                    if fireproximityprompt then fireproximityprompt(obj)
-                                    elseif fireprompt then fireprompt(obj) end
-                                end
-                            end
-                        end
-                    end)
-                end
-            end
-        end
-    end
-end)
-
-task.spawn(function()
-    while ScreenGui.Parent do
-        task.wait(0.5)
-        if State.Fullbright then
-            pcall(function()
-                Lighting.Brightness = 2
-                Lighting.ClockTime = 14
-                Lighting.FogEnd = 100000
-                Lighting.ExposureCompensation = 0.5
-            end)
-        end
-    end
-end)
-
-addTab("Visuals")
-addTab("ESP")
-addTab("Movement")
-addTab("Exploits")
-
-addSection(Pages["Visuals"], "Camera")
-addSlider(Pages["Visuals"], "Field of View", 50, 120, 70, function(v)
-    if Workspace.CurrentCamera then Workspace.CurrentCamera.FieldOfView = v end
-end)
-
-addSection(Pages["ESP"], "Players (Cyan)")
-addToggle(Pages["ESP"], "Player ESP", false, function(v) State.PlayerESP = v end)
-addSection(Pages["ESP"], "DOORS Entities (Red)")
-addToggle(Pages["ESP"], "Entity ESP", false, function(v) State.EntityESP = v end)
-addSection(Pages["ESP"], "DOORS Doors & Lockers (Orange)")
-addToggle(Pages["ESP"], "Door & Locker ESP", false, function(v) State.DoorESP = v end)
-addSection(Pages["ESP"], "Items & Keys (Gold)")-- ============================================================
--- BREADHUB // PART 1: KEY SYSTEM (PUT ON TOP)
--- Keys: BREADHUB | FREEBREAD | DOORS2026
--- ============================================================
-
-local UIS = game:GetService("UserInputService")
 local Players = game:GetService("Players")
 local lp = Players.LocalPlayer
 local ParentGui = (gethui and gethui()) or lp:FindFirstChild("PlayerGui") or game:GetService("CoreGui")
 
-local VALID_KEYS = {
-    BREADHUB = true,
-    FREEBREAD = true,
-    DOORS2026 = true,
-}
+-- PART 3: LINKVERTISE URL
+local LINKVERTISE_URL = "https://link-hub.net/11384867/IGK9YroQ5lwm"
+local VALID_KEYS = { BREADHUB = true, FREEBREAD = true, DOORS2026 = true }
 
-local oldKey = ParentGui:FindFirstChild("BreadKeyGui")
-if oldKey then oldKey:Destroy() end
-local oldMenu = ParentGui:FindFirstChild("BreadHub")
-if oldMenu then oldMenu:Destroy() end
+local old = ParentGui:FindFirstChild("BreadKeyGui")
+if old then old:Destroy() end
 
 local KeyGui = Instance.new("ScreenGui")
 KeyGui.Name = "BreadKeyGui"
@@ -675,17 +21,12 @@ KeyGui.DisplayOrder = 2000000
 KeyGui.Parent = ParentGui
 
 local Frame = Instance.new("Frame")
-Frame.Size = UDim2.new(0, 360, 0, 200)
-Frame.Position = UDim2.new(0.5, -180, 0.5, -100)
+Frame.Size = UDim2.new(0, 360, 0, 220)
+Frame.Position = UDim2.new(0.5, -180, 0.5, -110)
 Frame.BackgroundColor3 = Color3.fromRGB(13, 13, 18)
 Frame.BorderSizePixel = 0
 Frame.Parent = KeyGui
 Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 14)
-
-local Stroke = Instance.new("UIStroke")
-Stroke.Color = Color3.fromRGB(138, 110, 255)
-Stroke.Thickness = 1.5
-Stroke.Parent = Frame
 
 local Title = Instance.new("TextLabel")
 Title.Size = UDim2.new(1, 0, 0, 40)
@@ -697,82 +38,105 @@ Title.Font = Enum.Font.GothamBold
 Title.TextSize = 16
 Title.Parent = Frame
 
+local GetKeyBtn = Instance.new("TextButton")
+GetKeyBtn.Size = UDim2.new(1, -40, 0, 36)
+GetKeyBtn.Position = UDim2.new(0, 20, 0, 60)
+GetKeyBtn.BackgroundColor3 = Color3.fromRGB(255, 165, 0)
+GetKeyBtn.Text = "GET KEY (LINKVERTISE)"
+GetKeyBtn.TextColor3 = Color3.new(1, 1, 1)
+GetKeyBtn.Font = Enum.Font.GothamBold
+GetKeyBtn.TextSize = 12
+GetKeyBtn.Parent = Frame
+Instance.new("UICorner", GetKeyBtn).CornerRadius = UDim.new(0, 8)
+
 local Box = Instance.new("TextBox")
-Box.Size = UDim2.new(1, -40, 0, 38)
-Box.Position = UDim2.new(0, 20, 0, 64)
+Box.Size = UDim2.new(1, -40, 0, 36)
+Box.Position = UDim2.new(0, 20, 0, 104)
 Box.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
 Box.Text = ""
-Box.PlaceholderText = "Enter key..."
+Box.PlaceholderText = "Paste key here..."
 Box.TextColor3 = Color3.fromRGB(240, 242, 250)
-Box.PlaceholderColor3 = Color3.fromRGB(130, 135, 160)
 Box.Font = Enum.Font.GothamMedium
 Box.TextSize = 13
 Box.Parent = Frame
 Instance.new("UICorner", Box).CornerRadius = UDim.new(0, 8)
 
+local UnlockBtn = Instance.new("TextButton")
+UnlockBtn.Size = UDim2.new(1, -40, 0, 36)
+UnlockBtn.Position = UDim2.new(0, 20, 0, 150)
+UnlockBtn.BackgroundColor3 = Color3.fromRGB(138, 110, 255)
+UnlockBtn.Text = "UNLOCK BREADHUB"
+UnlockBtn.TextColor3 = Color3.new(1, 1, 1)
+UnlockBtn.Font = Enum.Font.GothamBold
+UnlockBtn.TextSize = 13
+UnlockBtn.Parent = Frame
+Instance.new("UICorner", UnlockBtn).CornerRadius = UDim.new(0, 8)
+
 local Status = Instance.new("TextLabel")
-Status.Size = UDim2.new(1, -40, 0, 20)
-Status.Position = UDim2.new(0, 20, 0, 108)
+Status.Size = UDim2.new(1, -40, 0, 18)
+Status.Position = UDim2.new(0, 20, 0, 192)
 Status.BackgroundTransparency = 1
 Status.Text = ""
 Status.TextColor3 = Color3.fromRGB(255, 85, 110)
 Status.Font = Enum.Font.GothamBold
-Status.TextSize = 12
+Status.TextSize = 11
 Status.Parent = Frame
 
-local Btn = Instance.new("TextButton")
-Btn.Size = UDim2.new(1, -40, 0, 38)
-Btn.Position = UDim2.new(0, 20, 0, 140)
-Btn.BackgroundColor3 = Color3.fromRGB(138, 110, 255)
-Btn.Text = "UNLOCK BREADHUB"
-Btn.TextColor3 = Color3.new(1, 1, 1)
-Btn.Font = Enum.Font.GothamBold
-Btn.TextSize = 13
-Btn.Parent = Frame
-Instance.new("UICorner", Btn).CornerRadius = UDim.new(0, 8)
-
-local keyPassed = false
-
-Btn.MouseButton1Click:Connect(function()
-    local key = string.upper(string.gsub(Box.Text, "%s+", ""))
-    if VALID_KEYS[key] then
-        keyPassed = true
-        KeyGui:Destroy()
-        local menu = ParentGui:FindFirstChild("BreadHub")
-        if menu then
-            menu.Enabled = true
-        end
-        _G.BreadHubUnlocked = true
-    else
-        Status.Text = "Invalid key"
-    end
+GetKeyBtn.MouseButton1Click:Connect(function()
+    pcall(function()
+        if setclipboard then setclipboard(LINKVERTISE_URL) end
+    end)
+    pcall(function()
+        if request then request({Url = LINKVERTISE_URL, Method = "GET"}) end
+    end)
+    Status.Text = "Link copied! Opening browser..."
+    Status.TextColor3 = Color3.fromRGB(0, 215, 255)
 end)
 
--- Block the script below from running until key is passed
-while not keyPassed do
-    task.wait(0.1)
-end-- ============================================================
--- BREADHUB // LINKVERTISE KEY GATE (PUT ON TOP)
+UnlockBtn.MouseButton1Click:Connect(function()
+    local key = string.upper(string.gsub(Box.Text, "%s+", ""))
+    if VALID_KEYS[key] then
+        KeyGui:Destroy()
+        if _G.BreadUnlockMenu then _G.BreadUnlockMenu() end
+    else
+        Status.Text = "Invalid key"
+        Status.TextColor3 = Color3.fromRGB(255, 85, 110)
+    end
+end)-- ============================================================
+-- BREADHUB // 24-HOUR ROTATING KEY SYSTEM
 -- ============================================================
 
-local UIS = game:GetService("UserInputService")
 local Players = game:GetService("Players")
 local lp = Players.LocalPlayer
 local ParentGui = (gethui and gethui()) or lp:FindFirstChild("PlayerGui") or game:GetService("CoreGui")
 
--- PUT YOUR LINKVERTISE URL HERE
-local LINKVERTISE_URL = "https://linkvertise.com/YOUR_LINK_HERE"
+local LINKVERTISE_URL = "https://link-hub.net/11384867/IGK9YroQ5lwm"
 
-local VALID_KEYS = {
-    BREADHUB = true,
-    FREEBREAD = true,
-    DOORS2026 = true,
+-- 10 Keys that rotate every 24 hours
+local KEYS = {
+    "XK9M2P7Q4R",
+    "ZT8V3N6W1L",
+    "QP4H9D2M7S",
+    "BV6C1X8K3F",
+    "NM9J4T2W6P",
+    "RT7Y3L5Q8H",
+    "DF2G8V4X9C",
+    "HJ5K1M7B3Z",
+    "WS6P9R2N4T",
+    "LK3X7C1V8M",
 }
 
-local oldKey = ParentGui:FindFirstChild("BreadKeyGui")
-if oldKey then oldKey:Destroy() end
-local oldMenu = ParentGui:FindFirstChild("BreadHub")
-if oldMenu then oldMenu:Destroy() end
+-- Calculate which key is active today (changes every 24 hours)
+local function getTodayKey()
+    local days = math.floor(os.time() / 86400)
+    local index = (days % #KEYS) + 1
+    return KEYS[index]
+end
+
+local ACTIVE_KEY = getTodayKey()
+
+local old = ParentGui:FindFirstChild("BreadKeyGui")
+if old then old:Destroy() end
 
 local KeyGui = Instance.new("ScreenGui")
 KeyGui.Name = "BreadKeyGui"
@@ -798,7 +162,7 @@ local Title = Instance.new("TextLabel")
 Title.Size = UDim2.new(1, 0, 0, 40)
 Title.Position = UDim2.new(0, 0, 0, 14)
 Title.BackgroundTransparency = 1
-Title.Text = "BREADHUB // KEY SYSTEM"
+Title.Text = "BREADHUB // DAILY KEY"
 Title.TextColor3 = Color3.fromRGB(138, 110, 255)
 Title.Font = Enum.Font.GothamBold
 Title.TextSize = 16
@@ -806,9 +170,9 @@ Title.Parent = Frame
 
 local Sub = Instance.new("TextLabel")
 Sub.Size = UDim2.new(1, -40, 0, 20)
-Sub.Position = UDim2.new(0, 20, 0, 54)
+Sub.Position = UDim2.new(0, 20, 0, 52)
 Sub.BackgroundTransparency = 1
-Sub.Text = "Click below to get your key, then paste it"
+Sub.Text = "Get today's key from Linkvertise"
 Sub.TextColor3 = Color3.fromRGB(130, 135, 160)
 Sub.Font = Enum.Font.GothamMedium
 Sub.TextSize = 11
@@ -816,9 +180,9 @@ Sub.Parent = Frame
 
 local GetKeyBtn = Instance.new("TextButton")
 GetKeyBtn.Size = UDim2.new(1, -40, 0, 36)
-GetKeyBtn.Position = UDim2.new(0, 20, 0, 80)
+GetKeyBtn.Position = UDim2.new(0, 20, 0, 78)
 GetKeyBtn.BackgroundColor3 = Color3.fromRGB(255, 165, 0)
-GetKeyBtn.Text = "GET KEY (LINKVERTISE)"
+GetKeyBtn.Text = "GET TODAY'S KEY (LINKVERTISE)"
 GetKeyBtn.TextColor3 = Color3.new(1, 1, 1)
 GetKeyBtn.Font = Enum.Font.GothamBold
 GetKeyBtn.TextSize = 12
@@ -827,10 +191,10 @@ Instance.new("UICorner", GetKeyBtn).CornerRadius = UDim.new(0, 8)
 
 local Box = Instance.new("TextBox")
 Box.Size = UDim2.new(1, -40, 0, 36)
-Box.Position = UDim2.new(0, 20, 0, 124)
+Box.Position = UDim2.new(0, 20, 0, 122)
 Box.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
 Box.Text = ""
-Box.PlaceholderText = "Paste key here..."
+Box.PlaceholderText = "Paste today's key here..."
 Box.TextColor3 = Color3.fromRGB(240, 242, 250)
 Box.PlaceholderColor3 = Color3.fromRGB(130, 135, 160)
 Box.Font = Enum.Font.GothamMedium
@@ -840,7 +204,7 @@ Instance.new("UICorner", Box).CornerRadius = UDim.new(0, 8)
 
 local Status = Instance.new("TextLabel")
 Status.Size = UDim2.new(1, -40, 0, 18)
-Status.Position = UDim2.new(0, 20, 0, 166)
+Status.Position = UDim2.new(0, 20, 0, 164)
 Status.BackgroundTransparency = 1
 Status.Text = ""
 Status.TextColor3 = Color3.fromRGB(255, 85, 110)
@@ -850,7 +214,7 @@ Status.Parent = Frame
 
 local UnlockBtn = Instance.new("TextButton")
 UnlockBtn.Size = UDim2.new(1, -40, 0, 36)
-UnlockBtn.Position = UDim2.new(0, 20, 0, 188)
+UnlockBtn.Position = UDim2.new(0, 20, 0, 186)
 UnlockBtn.BackgroundColor3 = Color3.fromRGB(138, 110, 255)
 UnlockBtn.Text = "UNLOCK BREADHUB"
 UnlockBtn.TextColor3 = Color3.new(1, 1, 1)
@@ -859,39 +223,24 @@ UnlockBtn.TextSize = 13
 UnlockBtn.Parent = Frame
 Instance.new("UICorner", UnlockBtn).CornerRadius = UDim.new(0, 8)
 
-local keyPassed = false
-
 GetKeyBtn.MouseButton1Click:Connect(function()
     pcall(function()
-        if setclipboard then
-            setclipboard(LINKVERTISE_URL)
-        end
+        if setclipboard then setclipboard(LINKVERTISE_URL) end
     end)
-    Status.Text = "Link copied! Opening browser..."
-    Status.TextColor3 = Color3.fromRGB(0, 215, 255)
     pcall(function()
-        if request then
-            request({Url = LINKVERTISE_URL, Method = "GET"})
-        end
+        if request then request({Url = LINKVERTISE_URL, Method = "GET"}) end
     end)
+    Status.Text = "Link copied! Get today's key..."
+    Status.TextColor3 = Color3.fromRGB(0, 215, 255)
 end)
 
 UnlockBtn.MouseButton1Click:Connect(function()
-    local key = string.upper(string.gsub(Box.Text, "%s+", ""))
-    if VALID_KEYS[key] then
-        keyPassed = true
+    local input = string.upper(string.gsub(Box.Text, "%s+", ""))
+    if input == ACTIVE_KEY then
         KeyGui:Destroy()
-        local menu = ParentGui:FindFirstChild("BreadHub")
-        if menu then
-            menu.Enabled = true
-        end
-        _G.BreadHubUnlocked = true
+        if _G.BreadUnlockMenu then _G.BreadUnlockMenu() end
     else
-        Status.Text = "Invalid key"
+        Status.Text = "Invalid or expired key (resets daily)"
         Status.TextColor3 = Color3.fromRGB(255, 85, 110)
     end
 end)
-
-while not keyPassed do
-    task.wait(0.1)
-end
