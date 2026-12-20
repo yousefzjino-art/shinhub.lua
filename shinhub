@@ -1,246 +1,395 @@
--- ============================================================
--- PART 2: KEY SYSTEM (TOP)
--- ============================================================
+-- DUTCH HUB | Brookhaven
+-- Obsidian UI
+-- Local visual building prototype
 
 local Players = game:GetService("Players")
-local lp = Players.LocalPlayer
-local ParentGui = (gethui and gethui()) or lp:FindFirstChild("PlayerGui") or game:GetService("CoreGui")
+local Lighting = game:GetService("Lighting")
+local RunService = game:GetService("RunService")
 
--- PART 3: LINKVERTISE URL
-local LINKVERTISE_URL = "https://link-hub.net/11384867/IGK9YroQ5lwm"
-local VALID_KEYS = { BREADHUB = true, FREEBREAD = true, DOORS2026 = true }
+local Player = Players.LocalPlayer
 
-local old = ParentGui:FindFirstChild("BreadKeyGui")
-if old then old:Destroy() end
+local URL = "https://raw.githubusercontent.com/deividcomsono/Obsidian/main/Library.lua"
+local ACCESS_KEY = "CHIPS"
+local Unlocked = false
 
-local KeyGui = Instance.new("ScreenGui")
-KeyGui.Name = "BreadKeyGui"
-KeyGui.ResetOnSpawn = false
-KeyGui.IgnoreGuiInset = true
-KeyGui.DisplayOrder = 2000000
-KeyGui.Parent = ParentGui
+local Library = loadstring(game:HttpGet(URL))()
 
-local Frame = Instance.new("Frame")
-Frame.Size = UDim2.new(0, 360, 0, 220)
-Frame.Position = UDim2.new(0.5, -180, 0.5, -110)
-Frame.BackgroundColor3 = Color3.fromRGB(13, 13, 18)
-Frame.BorderSizePixel = 0
-Frame.Parent = KeyGui
-Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 14)
+-- =========================================
+-- STATE
+-- =========================================
 
-local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(1, 0, 0, 40)
-Title.Position = UDim2.new(0, 0, 0, 14)
-Title.BackgroundTransparency = 1
-Title.Text = "BREADHUB // KEY SYSTEM"
-Title.TextColor3 = Color3.fromRGB(138, 110, 255)
-Title.Font = Enum.Font.GothamBold
-Title.TextSize = 16
-Title.Parent = Frame
+local LightingMode = "Off"
+local FlySpeed = 60
+local FlyConnection
+local BodyVelocity
+local BodyGyro
+local BuildingTool
+local PlacedBlocks = {}
 
-local GetKeyBtn = Instance.new("TextButton")
-GetKeyBtn.Size = UDim2.new(1, -40, 0, 36)
-GetKeyBtn.Position = UDim2.new(0, 20, 0, 60)
-GetKeyBtn.BackgroundColor3 = Color3.fromRGB(255, 165, 0)
-GetKeyBtn.Text = "GET KEY (LINKVERTISE)"
-GetKeyBtn.TextColor3 = Color3.new(1, 1, 1)
-GetKeyBtn.Font = Enum.Font.GothamBold
-GetKeyBtn.TextSize = 12
-GetKeyBtn.Parent = Frame
-Instance.new("UICorner", GetKeyBtn).CornerRadius = UDim.new(0, 8)
+-- =========================================
+-- LIGHTING
+-- =========================================
 
-local Box = Instance.new("TextBox")
-Box.Size = UDim2.new(1, -40, 0, 36)
-Box.Position = UDim2.new(0, 20, 0, 104)
-Box.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
-Box.Text = ""
-Box.PlaceholderText = "Paste key here..."
-Box.TextColor3 = Color3.fromRGB(240, 242, 250)
-Box.Font = Enum.Font.GothamMedium
-Box.TextSize = 13
-Box.Parent = Frame
-Instance.new("UICorner", Box).CornerRadius = UDim.new(0, 8)
+local function SetSky(Mode)
+    LightingMode = Mode
 
-local UnlockBtn = Instance.new("TextButton")
-UnlockBtn.Size = UDim2.new(1, -40, 0, 36)
-UnlockBtn.Position = UDim2.new(0, 20, 0, 150)
-UnlockBtn.BackgroundColor3 = Color3.fromRGB(138, 110, 255)
-UnlockBtn.Text = "UNLOCK BREADHUB"
-UnlockBtn.TextColor3 = Color3.new(1, 1, 1)
-UnlockBtn.Font = Enum.Font.GothamBold
-UnlockBtn.TextSize = 13
-UnlockBtn.Parent = Frame
-Instance.new("UICorner", UnlockBtn).CornerRadius = UDim.new(0, 8)
+    if Mode == "Day" then
+        Lighting.ClockTime = 14
+        Lighting.Brightness = 2
+        Lighting.FogEnd = 100000
+        Lighting.Ambient = Color3.fromRGB(140, 140, 140)
 
-local Status = Instance.new("TextLabel")
-Status.Size = UDim2.new(1, -40, 0, 18)
-Status.Position = UDim2.new(0, 20, 0, 192)
-Status.BackgroundTransparency = 1
-Status.Text = ""
-Status.TextColor3 = Color3.fromRGB(255, 85, 110)
-Status.Font = Enum.Font.GothamBold
-Status.TextSize = 11
-Status.Parent = Frame
+    elseif Mode == "Night" then
+        Lighting.ClockTime = 0
+        Lighting.Brightness = 0.5
+        Lighting.FogEnd = 100000
+        Lighting.Ambient = Color3.fromRGB(35, 35, 65)
 
-GetKeyBtn.MouseButton1Click:Connect(function()
-    pcall(function()
-        if setclipboard then setclipboard(LINKVERTISE_URL) end
-    end)
-    pcall(function()
-        if request then request({Url = LINKVERTISE_URL, Method = "GET"}) end
-    end)
-    Status.Text = "Link copied! Opening browser..."
-    Status.TextColor3 = Color3.fromRGB(0, 215, 255)
-end)
+    elseif Mode == "Scary" then
+        Lighting.ClockTime = 0
+        Lighting.Brightness = 0.15
+        Lighting.FogEnd = 100
+        Lighting.FogColor = Color3.fromRGB(35, 0, 0)
+        Lighting.Ambient = Color3.fromRGB(80, 0, 0)
 
-UnlockBtn.MouseButton1Click:Connect(function()
-    local key = string.upper(string.gsub(Box.Text, "%s+", ""))
-    if VALID_KEYS[key] then
-        KeyGui:Destroy()
-        if _G.BreadUnlockMenu then _G.BreadUnlockMenu() end
-    else
-        Status.Text = "Invalid key"
-        Status.TextColor3 = Color3.fromRGB(255, 85, 110)
+    elseif Mode == "Off" then
+        Lighting.ClockTime = 14
+        Lighting.Brightness = 2
+        Lighting.FogEnd = 100000
+        Lighting.Ambient = Color3.fromRGB(140, 140, 140)
     end
-end)-- ============================================================
--- BREADHUB // 24-HOUR ROTATING KEY SYSTEM
--- ============================================================
-
-local Players = game:GetService("Players")
-local lp = Players.LocalPlayer
-local ParentGui = (gethui and gethui()) or lp:FindFirstChild("PlayerGui") or game:GetService("CoreGui")
-
-local LINKVERTISE_URL = "https://link-hub.net/11384867/IGK9YroQ5lwm"
-
--- 10 Keys that rotate every 24 hours
-local KEYS = {
-    "XK9M2P7Q4R",
-    "ZT8V3N6W1L",
-    "QP4H9D2M7S",
-    "BV6C1X8K3F",
-    "NM9J4T2W6P",
-    "RT7Y3L5Q8H",
-    "DF2G8V4X9C",
-    "HJ5K1M7B3Z",
-    "WS6P9R2N4T",
-    "LK3X7C1V8M",
-}
-
--- Calculate which key is active today (changes every 24 hours)
-local function getTodayKey()
-    local days = math.floor(os.time() / 86400)
-    local index = (days % #KEYS) + 1
-    return KEYS[index]
 end
 
-local ACTIVE_KEY = getTodayKey()
-
-local old = ParentGui:FindFirstChild("BreadKeyGui")
-if old then old:Destroy() end
-
-local KeyGui = Instance.new("ScreenGui")
-KeyGui.Name = "BreadKeyGui"
-KeyGui.ResetOnSpawn = false
-KeyGui.IgnoreGuiInset = true
-KeyGui.DisplayOrder = 2000000
-KeyGui.Parent = ParentGui
-
-local Frame = Instance.new("Frame")
-Frame.Size = UDim2.new(0, 360, 0, 230)
-Frame.Position = UDim2.new(0.5, -180, 0.5, -115)
-Frame.BackgroundColor3 = Color3.fromRGB(13, 13, 18)
-Frame.BorderSizePixel = 0
-Frame.Parent = KeyGui
-Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 14)
-
-local Stroke = Instance.new("UIStroke")
-Stroke.Color = Color3.fromRGB(138, 110, 255)
-Stroke.Thickness = 1.5
-Stroke.Parent = Frame
-
-local Title = Instance.new("TextLabel")
-Title.Size = UDim2.new(1, 0, 0, 40)
-Title.Position = UDim2.new(0, 0, 0, 14)
-Title.BackgroundTransparency = 1
-Title.Text = "BREADHUB // DAILY KEY"
-Title.TextColor3 = Color3.fromRGB(138, 110, 255)
-Title.Font = Enum.Font.GothamBold
-Title.TextSize = 16
-Title.Parent = Frame
-
-local Sub = Instance.new("TextLabel")
-Sub.Size = UDim2.new(1, -40, 0, 20)
-Sub.Position = UDim2.new(0, 20, 0, 52)
-Sub.BackgroundTransparency = 1
-Sub.Text = "Get today's key from Linkvertise"
-Sub.TextColor3 = Color3.fromRGB(130, 135, 160)
-Sub.Font = Enum.Font.GothamMedium
-Sub.TextSize = 11
-Sub.Parent = Frame
-
-local GetKeyBtn = Instance.new("TextButton")
-GetKeyBtn.Size = UDim2.new(1, -40, 0, 36)
-GetKeyBtn.Position = UDim2.new(0, 20, 0, 78)
-GetKeyBtn.BackgroundColor3 = Color3.fromRGB(255, 165, 0)
-GetKeyBtn.Text = "GET TODAY'S KEY (LINKVERTISE)"
-GetKeyBtn.TextColor3 = Color3.new(1, 1, 1)
-GetKeyBtn.Font = Enum.Font.GothamBold
-GetKeyBtn.TextSize = 12
-GetKeyBtn.Parent = Frame
-Instance.new("UICorner", GetKeyBtn).CornerRadius = UDim.new(0, 8)
-
-local Box = Instance.new("TextBox")
-Box.Size = UDim2.new(1, -40, 0, 36)
-Box.Position = UDim2.new(0, 20, 0, 122)
-Box.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
-Box.Text = ""
-Box.PlaceholderText = "Paste today's key here..."
-Box.TextColor3 = Color3.fromRGB(240, 242, 250)
-Box.PlaceholderColor3 = Color3.fromRGB(130, 135, 160)
-Box.Font = Enum.Font.GothamMedium
-Box.TextSize = 13
-Box.Parent = Frame
-Instance.new("UICorner", Box).CornerRadius = UDim.new(0, 8)
-
-local Status = Instance.new("TextLabel")
-Status.Size = UDim2.new(1, -40, 0, 18)
-Status.Position = UDim2.new(0, 20, 0, 164)
-Status.BackgroundTransparency = 1
-Status.Text = ""
-Status.TextColor3 = Color3.fromRGB(255, 85, 110)
-Status.Font = Enum.Font.GothamBold
-Status.TextSize = 11
-Status.Parent = Frame
-
-local UnlockBtn = Instance.new("TextButton")
-UnlockBtn.Size = UDim2.new(1, -40, 0, 36)
-UnlockBtn.Position = UDim2.new(0, 20, 0, 186)
-UnlockBtn.BackgroundColor3 = Color3.fromRGB(138, 110, 255)
-UnlockBtn.Text = "UNLOCK BREADHUB"
-UnlockBtn.TextColor3 = Color3.new(1, 1, 1)
-UnlockBtn.Font = Enum.Font.GothamBold
-UnlockBtn.TextSize = 13
-UnlockBtn.Parent = Frame
-Instance.new("UICorner", UnlockBtn).CornerRadius = UDim.new(0, 8)
-
-GetKeyBtn.MouseButton1Click:Connect(function()
-    pcall(function()
-        if setclipboard then setclipboard(LINKVERTISE_URL) end
-    end)
-    pcall(function()
-        if request then request({Url = LINKVERTISE_URL, Method = "GET"}) end
-    end)
-    Status.Text = "Link copied! Get today's key..."
-    Status.TextColor3 = Color3.fromRGB(0, 215, 255)
+task.spawn(function()
+    while task.wait(0.5) do
+        if LightingMode ~= "Off" then
+            local CurrentMode = LightingMode
+            SetSky(CurrentMode)
+        end
+    end
 end)
 
-UnlockBtn.MouseButton1Click:Connect(function()
-    local input = string.upper(string.gsub(Box.Text, "%s+", ""))
-    if input == ACTIVE_KEY then
-        KeyGui:Destroy()
-        if _G.BreadUnlockMenu then _G.BreadUnlockMenu() end
-    else
-        Status.Text = "Invalid or expired key (resets daily)"
-        Status.TextColor3 = Color3.fromRGB(255, 85, 110)
+-- =========================================
+-- FLY
+-- =========================================
+
+local function StopFly()
+    if FlyConnection then
+        FlyConnection:Disconnect()
+        FlyConnection = nil
     end
+
+    if BodyVelocity then
+        BodyVelocity:Destroy()
+        BodyVelocity = nil
+    end
+
+    if BodyGyro then
+        BodyGyro:Destroy()
+        BodyGyro = nil
+    end
+end
+
+local function StartFly()
+    StopFly()
+
+    local Character = Player.Character
+    if not Character then return end
+
+    local Root = Character:FindFirstChild("HumanoidRootPart")
+    local Humanoid = Character:FindFirstChildOfClass("Humanoid")
+
+    if not Root or not Humanoid then return end
+
+    BodyVelocity = Instance.new("BodyVelocity")
+    BodyVelocity.MaxForce = Vector3.new(100000, 100000, 100000)
+    BodyVelocity.Velocity = Vector3.zero
+    BodyVelocity.Parent = Root
+
+    BodyGyro = Instance.new("BodyGyro")
+    BodyGyro.MaxTorque = Vector3.new(100000, 100000, 100000)
+    BodyGyro.P = 10000
+    BodyGyro.Parent = Root
+
+    FlyConnection = RunService.Heartbeat:Connect(function()
+        if not Character.Parent then
+            StopFly()
+            return
+        end
+
+        local Camera = workspace.CurrentCamera
+        local MoveDirection = Humanoid.MoveDirection
+
+        BodyVelocity.Velocity = MoveDirection * FlySpeed
+        BodyGyro.CFrame = Camera.CFrame
+    end)
+end
+
+-- =========================================
+-- BUILDING BLOCKS
+-- =========================================
+
+local function PlaceBlock(Position)
+    local Block = Instance.new("Part")
+    Block.Name = "DUTCH_HUB_Block"
+    Block.Size = Vector3.new(4, 4, 4)
+    Block.Position = Position
+    Block.Anchored = true
+    Block.Material = Enum.Material.Neon
+    Block.Color = Color3.fromRGB(75, 211, 235)
+    Block.Parent = workspace
+
+    table.insert(PlacedBlocks, Block)
+end
+
+local function ClearMyBlocks()
+    for _, Block in ipairs(PlacedBlocks) do
+        if Block and Block.Parent then
+            Block:Destroy()
+        end
+    end
+
+    table.clear(PlacedBlocks)
+end
+
+local function RemoveBuildingTool()
+    if BuildingTool then
+        BuildingTool:Destroy()
+        BuildingTool = nil
+    end
+
+    local Backpack = Player:FindFirstChildOfClass("Backpack")
+    if Backpack then
+        local Existing = Backpack:FindFirstChild("Building Block Tool")
+        if Existing then
+            Existing:Destroy()
+        end
+    end
+end
+
+local function GiveBuildingTool()
+    RemoveBuildingTool()
+
+    local Tool = Instance.new("Tool")
+    Tool.Name = "Building Block Tool"
+    Tool.RequiresHandle = true
+    Tool.CanBeDropped = false
+
+    local Handle = Instance.new("Part")
+    Handle.Name = "Handle"
+    Handle.Size = Vector3.new(1, 1, 1)
+    Handle.Color = Color3.fromRGB(75, 211, 235)
+    Handle.Material = Enum.Material.Neon
+    Handle.CanCollide = false
+    Handle.Parent = Tool
+
+    Tool.Activated:Connect(function()
+        local Character = Player.Character
+        if not Character then return end
+
+        local Root = Character:FindFirstChild("HumanoidRootPart")
+        if not Root then return end
+
+        local Camera = workspace.CurrentCamera
+        local Position = Camera.CFrame.Position
+            + Camera.CFrame.LookVector * 12
+
+        PlaceBlock(Position)
+    end)
+
+    BuildingTool = Tool
+    Tool.Parent = Player:WaitForChild("Backpack")
+end
+
+-- =========================================
+-- 1. KEY WINDOW
+-- =========================================
+
+local KeyWindow = Library:CreateWindow({
+    Title = "DUTCH HUB",
+    Footer = "Key Verification",
+    Size = UDim2.fromOffset(520, 300),
+    Center = true,
+    AutoShow = true,
+    Resizable = false,
+    DisableSearch = true,
+    ShowCustomCursor = true,
+})
+
+local KeyTab = KeyWindow:AddKeyTab("Key System")
+
+for _, Object in ipairs(KeyWindow.MainFrame:GetChildren()) do
+    if Object:IsA("ScrollingFrame") then
+        Object.Visible = false
+    elseif Object:IsA("Frame")
+        and Object.Size.X.Offset == 1
+        and Object.Size.Y.Scale == 1 then
+        Object.Visible = false
+    end
+end
+
+local Content = Library.WindowContainer
+Content.AnchorPoint = Vector2.new(1, 0)
+Content.Position = UDim2.new(1, 0, 0, 49)
+Content.Size = UDim2.new(1, 0, 1, -70)
+
+KeyTab:AddLabel({
+    Text = "DUTCH HUB",
+    DoesWrap = true,
+    Size = 20,
+})
+
+KeyTab:AddLabel({
+    Text = "Enter your access key to continue.",
+    DoesWrap = true,
+    Size = 14,
+})
+
+KeyTab:AddKeyBox(function(ReceivedKey)
+    if Unlocked then return end
+
+    if string.upper(tostring(ReceivedKey)) ~= ACCESS_KEY then
+        Library:Notify({
+            Title = "DUTCH HUB",
+            Description = "Incorrect key!",
+            Time = 3,
+        })
+        return
+    end
+
+    Unlocked = true
+
+    -- =====================================
+    -- 2. HIDE KEY WINDOW
+    -- =====================================
+
+    KeyWindow.MainFrame.Visible = false
+
+    -- =====================================
+    -- 3. CREATE MAIN MENU HIDDEN
+    -- =====================================
+
+    local Window = Library:CreateWindow({
+        Title = "DUTCH HUB",
+        Footer = "Brookhaven",
+        Size = UDim2.fromOffset(690, 440),
+        Center = true,
+        AutoShow = false,
+        Resizable = true,
+        ShowCustomCursor = true,
+    })
+
+    -- MAIN
+    local Main = Window:AddTab("Main", "user")
+    local MainBox = Main:AddLeftGroupbox("Welcome")
+
+    MainBox:AddLabel("Welcome to DUTCH HUB")
+    MainBox:AddLabel("Brookhaven")
+
+    local SkyBox = Main:AddRightGroupbox("Sky Controls")
+
+    SkyBox:AddButton("Day Sky", function()
+        SetSky("Day")
+    end)
+
+    SkyBox:AddButton("Night Sky", function()
+        SetSky("Night")
+    end)
+
+    SkyBox:AddButton("Scary Sky", function()
+        SetSky("Scary")
+    end)
+
+    -- TROLLS
+    local Trolls = Window:AddTab("Trolls", "users")
+    local TrollBox = Trolls:AddLeftGroupbox("Building")
+
+    TrollBox:AddButton("Give Building Block Tool", function()
+        GiveBuildingTool()
+    end)
+
+    TrollBox:AddButton("Remove Building Tool", function()
+        RemoveBuildingTool()
+    end)
+
+    TrollBox:AddButton("Clear My Blocks", function()
+        ClearMyBlocks()
+    end)
+
+    -- VEHICLES
+    local Vehicles = Window:AddTab("Vehicles", "car")
+    local VehicleBox = Vehicles:AddLeftGroupbox("Movement")
+
+    VehicleBox:AddToggle("Fly", {
+        Text = "Fly",
+        Default = false,
+        Callback = function(Value)
+            if Value then
+                StartFly()
+            else
+                StopFly()
+            end
+        end,
+    })
+
+    VehicleBox:AddSlider("FlySpeed", {
+        Text = "Fly Speed",
+        Default = 60,
+        Min = 10,
+        Max = 200,
+        Rounding = 0,
+        Callback = function(Value)
+            FlySpeed = Value
+        end,
+    })
+
+    -- SETTINGS
+    local Settings = Window:AddTab("Settings", "settings")
+    local SettingsBox = Settings:AddLeftGroupbox("Settings")
+
+    SettingsBox:AddButton("Restore Lighting", function()
+        SetSky("Off")
+    end)
+
+    SettingsBox:AddButton("Stop Fly", function()
+        StopFly()
+    end)
+
+    SettingsBox:AddButton("Unload Hub", function()
+        StopFly()
+        RemoveBuildingTool()
+        ClearMyBlocks()
+        Library:Unload()
+    end)
+
+    -- =====================================
+    -- 4. LOADING SCREEN
+    -- =====================================
+
+    local Loading = Library:CreateLoading({
+        Title = "DUTCH HUB",
+        TotalSteps = 4,
+    })
+
+    Loading:SetMessage("Key accepted!")
+    Loading:SetDescription("Initializing DUTCH HUB...")
+    task.wait(0.8)
+    Loading:SetCurrentStep(1)
+
+    Loading:SetMessage("Loading interface...")
+    Loading:SetDescription("Preparing menu components...")
+    task.wait(0.8)
+    Loading:SetCurrentStep(2)
+
+    Loading:SetMessage("Preparing Brookhaven...")
+    Loading:SetDescription("Almost ready...")
+    task.wait(0.8)
+    Loading:SetCurrentStep(3)
+
+    Loading:SetMessage("DUTCH HUB loaded!")
+    Loading:SetDescription("Opening main menu...")
+    task.wait(0.8)
+    Loading:SetCurrentStep(4)
+
+    Loading:Destroy()
 end)
